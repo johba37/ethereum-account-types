@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "kind": "account",
+  "network": "local",
+  "inputs": {
+    "eoa": {
+      "bytes": 20,
+      "description": "Address of the existing secp256k1 key at the account's BIP-32 path",
+      "nonzero": true,
+      "derivation": {
+        "scheme": "secp256k1",
+        "path": "m/44'/60'/0'/0/{account}"
+      }
+    }
+  },
+  "constants": {},
+  "steps": [
+    {
+      "id": "account",
+      "op": "address",
+      "args": [
+        "eoa"
+      ]
+    }
+  ],
+  "label": "eoa-index"
+}

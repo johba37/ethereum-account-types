@@ -57,8 +57,21 @@ def validate_manifest(data):
             ["ML-DSA-65"],
             ["erc-8499/lean-sphincs-v1"],
             ["erc-8499/lean-sphincs-v1", "secp256k1"],
+            ["secp256k1"],
         ):
             raise ValueError("invalid type label or unsupported initial schemes")
+        if derived == ["secp256k1"] and (
+            len(data["inputs"]) != 1
+            or data["constants"]
+            or "creationCodeKeccak256" in data
+            or [step["op"] for step in data["steps"]] != ["address"]
+            or data["steps"][0]["args"] != list(data["inputs"])
+        ):
+            raise ValueError("an existing EOA type is one address step over its secp256k1 input")
+        if derived != ["secp256k1"] and any(step["op"] == "address" for step in data["steps"]):
+            raise ValueError("the address step is only for an existing EOA type")
+    elif any(step["op"] == "address" for step in data["steps"]):
+        raise ValueError("address-only example must end in create2")
     elif derived:
         raise ValueError("address-only example cannot assign a derivation")
 
