@@ -8,7 +8,7 @@
     "version": {"const": 1},
     "kind": {"enum": ["account", "address-only"]},
     "network": {"const": "local"},
-    "label": {"type": "string", "maxLength": 255, "pattern": "^[a-z0-9][a-z0-9.-]*/[a-z0-9][a-z0-9._-]*$"},
+    "label": {"type": "string", "maxLength": 255, "pattern": "^(?:[a-z0-9][a-z0-9.-]*/)?[a-z0-9][a-z0-9._-]*$"},
     "inputs": {
       "type": "object", "minProperties": 1, "maxProperties": 16,
       "propertyNames": {"$ref": "#/$defs/name"},

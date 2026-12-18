@@ -2,7 +2,7 @@
   "version": 1,
   "kind": "account",
   "network": "local",
-  "label": "erc-8499/mldsa65-v1",
+  "label": "mldsa65-v1",
   "inputs": {
     "publicKey": {
       "bytes": 1952,

@@ -16,6 +16,6 @@ git submodule update -q --init --depth 1 lib/account-abstraction lib/forge-std l
 cp "$root/tools/LeanRegistry.t.sol" test/
 for profile in lean-v1-pq lean-v1-hybrid; do
     mkdir "test/fixtures/$profile"
-    cp "$root/types/erc-8499/$profile/"{manifest,vectors}.json "test/fixtures/$profile/"
+    cp "$root/types/$profile/"{manifest,vectors}.json "test/fixtures/$profile/"
 done
 "$forge" test --match-path test/LeanRegistry.t.sol -vv

@@ -6,19 +6,19 @@
         "SLIP-0028",
         "60",
         "0",
-        "erc-8499/lean-v1-pq",
+        "lean-v1-pq",
         "erc-8499/lean-sphincs-v1",
         "0",
         "seed"
       ]
     },
     "inputs": {
-      "key": "0xa98abc611a3853e9f51215303c43e1a11af4c2f0166e5ab7e77e141f629de5fcc464e606",
+      "key": "0x0158ba3be9d99544ae0adf0b390413ae165cc148a5ee78005bcb86ad8a1b789724ff93fc",
       "nonce": "0x0000000000000000000000000000000000000000000000000000000000000000"
     },
     "expected": {
-      "salt": "0x90520b1c7cb1d3a8ea89a812a32ca4c90bf07856382e662f17e78d6a63e8c880",
-      "account": "0x2494b31b5cF23eD8854AC0FD3111f92E527ca5fc"
+      "salt": "0xa445f44d266d02784278a516eb0d1542d90b9997dfd51e4ce8093863215a5f10",
+      "account": "0x1A1f8c2D2Ec6bC85c6d061860002DCD44e160f6B"
     }
   },
   {
@@ -28,19 +28,19 @@
         "SLIP-0028",
         "60",
         "0",
-        "erc-8499/lean-v1-pq",
+        "lean-v1-pq",
         "erc-8499/lean-sphincs-v1",
         "0",
         "seed"
       ]
     },
     "inputs": {
-      "key": "0xa98abc611a3853e9f51215303c43e1a11af4c2f0166e5ab7e77e141f629de5fcc464e606",
+      "key": "0x0158ba3be9d99544ae0adf0b390413ae165cc148a5ee78005bcb86ad8a1b789724ff93fc",
       "nonce": "0x0000000000000000000000000000000000000000000000000000000000000001"
     },
     "expected": {
-      "salt": "0x11f721c9984e0134b3489426da990c4b2e64e9f5e8e5465ce00c8e356b360caa",
-      "account": "0xcBA3d0503C454Bf3df256E597cA67e9F7bDCc180"
+      "salt": "0x239a0e1dca1c7774354ae13466ecf0b26f6f0f3abc5bde8fbfbf620b3aaf3064",
+      "account": "0x15A55822789Da856fe6eea4A4C18DB27546EaCF8"
     }
   }
 ]

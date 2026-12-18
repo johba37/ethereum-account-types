@@ -53,7 +53,7 @@ def main():
         text=True,
     ).strip()
     for variant in ("pq", "hybrid"):
-        label = f"erc-8499/lean-v1-{variant}"
+        label = f"lean-v1-{variant}"
         vectors = json.loads((ROOT / "types" / label / "vectors.json").read_text())
         seed, labels = derive(label)
         public, _ = sphincs.keygen(seed, sphincs.STANDARD)

@@ -31,14 +31,14 @@ The [reference check](../tools/check_reference.py) uses the upstream signer, fac
 ```sh
 git clone https://github.com/johba37/erc-8499-reference-account.git reference
 cd reference
-git checkout 750220c94961f9daba3b31f87ee744325af1a72a
+git checkout 3ba0da59bad6e7682f44b315242df3cbea0e3ce4
 make pace-build build
 PYTHONPATH=. uv run --locked python "$REGISTRY/tools/check_reference.py"
 PYTHON="$PWD/.venv/bin/python"
 cd "$WORK"
 ```
 
-Both contracts use Solidity 0.8.33, Prague, 200 optimizer runs, no CBOR metadata and no bytecode hash. The PACE profile additionally uses IR compilation. Its proxy uses OpenZeppelin Contracts at `69c8def5f222ff96f2b5beff05dfba996368aa79`. See [the pinned Foundry profiles](https://github.com/johba37/erc-8499-reference-account/blob/750220c94961f9daba3b31f87ee744325af1a72a/foundry.toml).
+Both contracts use Solidity 0.8.33, Prague, 200 optimizer runs, no CBOR metadata and no bytecode hash. The PACE profile additionally uses IR compilation. Its proxy uses OpenZeppelin Contracts at `69c8def5f222ff96f2b5beff05dfba996368aa79`. See [the pinned Foundry profiles](https://github.com/johba37/erc-8499-reference-account/blob/3ba0da59bad6e7682f44b315242df3cbea0e3ce4/foundry.toml).
 
 ## Lean Account comparison
 

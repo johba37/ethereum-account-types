@@ -1,7 +1,9 @@
 {
   "version": 1,
   "types": {
-    "erc-8499/lean-v1-pq": "9a77d8b0ff104955251e10b5d0f9ca4b772e9ed0079b93b00417459a9d4662d2",
-    "erc-8499/lean-v1-hybrid": "66a4482ff42776a91d549c0c83ba82cbba50e9d064cf2ba2a23445c2082c64bd"
+    "lean-v1-pq": "04e57273aef30c540b495da4f622776287a83443a7ad6f4d5b6357789df28475",
+    "lean-v1-hybrid": "611c30b6df4cf605fd3ce65ec2091869aa204e36362ac0d7c6f749e2bed14288",
+    "mldsa65-v1": "2955a74476f4b08a53b35e2fb0959c2be78b9fb1044ac792f5969165eef3205f",
+    "pace-mldsa65-v1": "755d110fd4ad31adaa54c35419d27cfb3a8492f3d08a7995f9da9db77ce7575b"
   }
 }

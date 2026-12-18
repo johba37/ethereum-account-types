@@ -56,7 +56,7 @@ def fixtures():
 
 if __name__ == "__main__":
     for label, (creation, vectors) in fixtures().items():
-        folder = Path(__file__).resolve().parents[1] / "examples" / label
+        folder = Path(__file__).resolve().parents[1] / "types" / label
         if (folder / "creation.hex").read_text().strip() != creation or json.loads(
             (folder / "vectors.json").read_text()
         ) != vectors:

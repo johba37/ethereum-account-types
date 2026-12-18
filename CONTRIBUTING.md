@@ -1,5 +1,7 @@
 # Proposing a script type
 
+Choose a unique short label, such as `mldsa65-v1`. This registry accepts up to 255 lowercase ASCII letters, digits, dots, underscores or hyphens, starting with a letter or digit. Independent types use a domain you control followed by `/` and a name. Keep the full label for any existing accounts.
+
 Reuse an existing label when its initial key derivation, signer set and address calculation still apply. Assign a new label when any of these changes. Installing another implementation at the same address keeps the original label.
 
 1. Write `types/<label>/specification.md`. Describe the label’s provenance, paths, ordered inputs, encodings, deployment constants, source revision and build settings. Document discovery, backups and how to verify permissions and signing requests after migration. Several scripts can link to shared rules in `docs/`.

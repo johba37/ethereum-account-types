@@ -11,7 +11,7 @@ from jsonschema import Draft202012Validator
 from .calculator import calculate, raw
 
 ROOT = Path(__file__).resolve().parents[1]
-LABEL = re.compile(r"[a-z0-9][a-z0-9.-]*/[a-z0-9][a-z0-9._-]*")
+LABEL = re.compile(r"(?:[a-z0-9][a-z0-9.-]*/)?[a-z0-9][a-z0-9._-]*")
 
 
 def unique(pairs):
@@ -142,6 +142,8 @@ def registry(root=ROOT):
     for label, digest in data["types"].items():
         if (
             not LABEL.fullmatch(label)
+            or "/" in label
+            or len(label) > 255
             or not isinstance(digest, str)
             or not re.fullmatch("[0-9a-f]{64}", digest)
         ):

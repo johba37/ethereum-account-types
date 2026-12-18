@@ -6,8 +6,8 @@ The two script types below share a local deployment configuration. Their labels 
 
 | Script type and address calculation | Initial signer list | Public fixtures |
 | --- | --- | --- |
-| [`erc-8499/lean-v1-pq`](../types/erc-8499/lean-v1-pq/manifest.json) | leanSPHINCS | [Vectors](../types/erc-8499/lean-v1-pq/vectors.json) |
-| [`erc-8499/lean-v1-hybrid`](../types/erc-8499/lean-v1-hybrid/manifest.json) | secp256k1, then leanSPHINCS | [Vectors](../types/erc-8499/lean-v1-hybrid/vectors.json) |
+| [`lean-v1-pq`](../types/lean-v1-pq/manifest.json) | leanSPHINCS | [Vectors](../types/lean-v1-pq/vectors.json) |
+| [`lean-v1-hybrid`](../types/lean-v1-hybrid/manifest.json) | secp256k1, then leanSPHINCS | [Vectors](../types/lean-v1-hybrid/vectors.json) |
 
 ## Derive the public inputs
 

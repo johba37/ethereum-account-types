@@ -11,21 +11,21 @@ from account_types.__main__ import main
 from account_types.calculator import create2
 from account_types.registry import ROOT, Profile, read_json, registry, validate_manifest
 
-DIRECT = "erc-8499/mldsa65-v1"
-PROXY = "erc-8499/pace-mldsa65-v1"
-PQ = "erc-8499/lean-v1-pq"
-HYBRID = "erc-8499/lean-v1-hybrid"
+DIRECT = "mldsa65-v1"
+PROXY = "pace-mldsa65-v1"
+PQ = "lean-v1-pq"
+HYBRID = "lean-v1-hybrid"
 
 
 @pytest.fixture
 def direct():
-    return Profile.load(ROOT / "examples" / DIRECT)
+    return registry()[DIRECT]
 
 
 def test_catalog_and_vectors():
     Draft202012Validator.check_schema(read_json(ROOT / "schema.json"))
     catalog = registry()
-    assert set(catalog) == {PQ, HYBRID}
+    assert set(catalog) == {PQ, HYBRID, DIRECT, PROXY}
     pq, hybrid = catalog[PQ], catalog[HYBRID]
     for field in ("factory", "pqVerifier", "proxyHash"):
         assert pq.manifest["constants"][field] == hybrid.manifest["constants"][field]
@@ -36,9 +36,9 @@ def test_catalog_and_vectors():
         assert [int(v["inputs"]["nonce"], 16) for v in (first, second)] == [0, 1]
         assert first["expected"]["account"] != second["expected"]["account"]
     assert pq.vectors()[0]["inputs"]["key"] != hybrid.vectors()[0]["inputs"]["key"]
-    assert pq.vectors()[0]["expected"]["account"] == "0x2494b31b5cF23eD8854AC0FD3111f92E527ca5fc"
+    assert pq.vectors()[0]["expected"]["account"] == "0x1A1f8c2D2Ec6bC85c6d061860002DCD44e160f6B"
     assert (
-        hybrid.vectors()[0]["expected"]["account"] == "0x119d3276A404Fa054Ae30FB5D2105a904E322851"
+        hybrid.vectors()[0]["expected"]["account"] == "0xbbee931f0099D8Ff6360Ffd5A57a0BAde1A0C868"
     )
 
 
@@ -81,7 +81,7 @@ def test_reject_invalid_lean_inputs():
 def test_cli_lists_script_labels(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["account_types", "list"])
     main()
-    assert capsys.readouterr().out.splitlines() == [PQ, HYBRID]
+    assert capsys.readouterr().out.splitlines() == [PQ, HYBRID, DIRECT, PROXY]
 
 
 def test_reject_duplicate_script_label(tmp_path):
@@ -94,7 +94,7 @@ def test_reject_duplicate_script_label(tmp_path):
 def test_reject_mismatched_label(tmp_path):
     shutil.copytree(ROOT / "types", tmp_path / "types")
     data = read_json(ROOT / "registry.json")
-    alias = "erc-8499/other"
+    alias = "other"
     data["types"][alias] = data["types"].pop(PQ)
     (tmp_path / "types" / PQ).rename(tmp_path / "types" / alias)
     (tmp_path / "registry.json").write_text(json.dumps(data))
@@ -102,17 +102,40 @@ def test_reject_mismatched_label(tmp_path):
         registry(tmp_path)
 
 
-def test_old_labels_are_examples_only(direct):
-    proxy = Profile.load(ROOT / "examples" / PROXY)
+def test_reference_account_addresses(direct):
+    proxy = registry()[PROXY]
     assert (
-        direct.vectors()[0]["expected"]["address"] == "0x16D61a1b56250406221578689596623b6F452eec"
+        direct.vectors()[0]["expected"]["address"] == "0x97dDF08F5387548004F429642a2E8FF540f42fa0"
     )
-    assert proxy.vectors()[0]["expected"]["address"] == "0x2a6477882b404100AE0fDAfa431D74f302D39eF4"
+    assert proxy.vectors()[0]["expected"]["address"] == "0xEFb37F3a8B293868985707b661F3761792d63265"
 
 
 def test_eip1014_example_zero():
     address = create2(bytes(20), bytes(32), keccak(b"\x00"))
     assert to_checksum_address(address) == "0x4D1A2e2bB4F88F0250f26Ffff098B0b30B26BF38"
+
+
+@pytest.mark.parametrize("label", [DIRECT, PROXY, PQ, HYBRID])
+def test_script_type_matches_registry_label(label):
+    profile = registry()[label]
+    assert "/" not in label
+    for v in profile.vectors():
+        derived = [p for p in v["paths"].values() if isinstance(p, list)]
+        assert len(derived) == 1
+        assert derived[0][3] == label
+
+
+def test_independent_domain_label_is_one_component(direct):
+    direct.manifest["label"] = "example.org/account"
+    validate_manifest(direct.manifest)
+    assert direct.paths(0)["publicKey"][3] == "example.org/account"
+
+
+def test_reject_qualified_registry_label(tmp_path):
+    data = {"version": 1, "types": {"example.org/account": "0" * 64}}
+    (tmp_path / "registry.json").write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="invalid registry entry"):
+        registry(tmp_path)
 
 
 def test_label_is_one_component(direct):
@@ -126,7 +149,7 @@ def test_label_is_one_component(direct):
 
 def test_same_input_different_construction(direct):
     vector = direct.vectors()[0]
-    proxy = Profile.load(ROOT / "examples" / PROXY)
+    proxy = registry()[PROXY]
     same = proxy.predict(vector["inputs"])
     assert same.trace["actorId"] == vector["expected"]["actorId"]
     assert same.address != vector["expected"]["address"]
@@ -245,7 +268,14 @@ def test_cli_public_file(tmp_path, monkeypatch, capsys):
     assert json.loads(capsys.readouterr().out) == v["expected"]
 
 
-@pytest.mark.parametrize("name", ["winterlock", "lean-account/v1", DIRECT, PROXY])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "winterlock",
+        "lean-account/v1",
+        *("erc-8499/" + name for name in (DIRECT, PROXY, PQ, HYBRID)),
+    ],
+)
 def test_cli_rejects_unknown_labels(name, monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["account_types", "path", name, "0"])
     with pytest.raises(SystemExit) as exc:
