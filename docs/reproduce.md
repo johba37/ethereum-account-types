@@ -8,6 +8,22 @@ WORK="$(mktemp -d)"
 cd "$WORK"
 ```
 
+## Lean Account bootloader
+
+```sh
+cd "$REGISTRY"
+bash tools/check_lean_bootloader.sh
+```
+
+The [Foundry check](../tools/LeanRegistry.t.sol) runs both paths through [Lean Account at b7ddb55](https://github.com/kassandraoftroy/lean-account/tree/b7ddb5545e9c24c8c3e27eae71484b0a63774df5) on a local EVM. It checks verifier addresses, factory, proxy hash, salts, signer compatibility and predictions. It sends 7 wei to each address before deployment and verifies the stored signers and balances afterward. No mocks or public network are used. It does not sign a payment. The script prints the temporary checkout directory. Set `LEAN` to that directory’s `lean` subdirectory.
+
+```sh
+uv run --locked python tools/check_lean_keys.py "$LEAN"
+cd "$WORK"
+```
+
+The [public key check](../tools/check_lean_keys.py) uses the pinned [leanSPHINCS generator](https://github.com/ethereum/lean-sphincs/blob/79f5ff35279a9925965e460dd00649b293465926/evm/sphincs.py) with native Keccak and SHAKE functions, plus Foundry’s `cast` for the BIP-32 address. The [entry](../entries/lean-account/v1/README.md) specifies the proposed derivations. The checks use public test words only.
+
 ## Reference wallet
 
 The [reference check](../tools/check_reference.py) uses the upstream signer, factory predictions and actual local deployments. It compares creation bytes, paths, raw public keys, commitments, init hashes and addresses for accounts 0 and 1 of both types. The public BIP-39 fixture uses 23 copies of `abandon` followed by `art` and an empty passphrase.
@@ -24,7 +40,7 @@ cd "$WORK"
 
 Both contracts use Solidity 0.8.33, Prague, 200 optimizer runs, no CBOR metadata and no bytecode hash. The PACE profile additionally uses IR compilation. Its proxy uses OpenZeppelin Contracts at `69c8def5f222ff96f2b5beff05dfba996368aa79`. See [the pinned Foundry profiles](https://github.com/johba37/erc-8499-reference-account/blob/750220c94961f9daba3b31f87ee744325af1a72a/foundry.toml).
 
-## Lean Account
+## Lean Account comparison
 
 Use the Python environment from the reference check. [This comparison](../tools/check_lean.py) deploys the upstream frame helper and factory in PyEVM. The verifier addresses contain a single STOP byte to satisfy the factory's code-presence check. The factory answers `getAddress` for two nonces. No funds or verifications are involved.
 

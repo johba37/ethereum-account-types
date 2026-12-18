@@ -1,0 +1,50 @@
+[
+  {
+    "account": 0,
+    "paths": {
+      "key": [
+        "SLIP-0028",
+        "60",
+        "0",
+        "erc-8499/lean-v1-hybrid",
+        "erc-8499/lean-sphincs-v1",
+        "0",
+        "seed"
+      ],
+      "owner": "m/44'/60'/0'/0/0"
+    },
+    "inputs": {
+      "key": "0x967ecab617c573ce464f90336ddee5587cef259fe3bfdb6da16533f253c1ddfb455bae5b",
+      "nonce": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "owner": "0xF278cF59F82eDcf871d630F28EcC8056f25C1cdb"
+    },
+    "expected": {
+      "salt": "0x9a37e23afc5a125bce9568b8cfe38cbdb8aac778cdd9434a083a8d4f936632fa",
+      "account": "0x119d3276A404Fa054Ae30FB5D2105a904E322851"
+    }
+  },
+  {
+    "account": 0,
+    "paths": {
+      "key": [
+        "SLIP-0028",
+        "60",
+        "0",
+        "erc-8499/lean-v1-hybrid",
+        "erc-8499/lean-sphincs-v1",
+        "0",
+        "seed"
+      ],
+      "owner": "m/44'/60'/0'/0/0"
+    },
+    "inputs": {
+      "key": "0x967ecab617c573ce464f90336ddee5587cef259fe3bfdb6da16533f253c1ddfb455bae5b",
+      "nonce": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "owner": "0xF278cF59F82eDcf871d630F28EcC8056f25C1cdb"
+    },
+    "expected": {
+      "salt": "0x6cb3646618a31989382d401860ac2e95a1b24d23ad5e0807acfc7deb773db0b4",
+      "account": "0x8F6732f48426d93D54C640c6104316FC8F2156b1"
+    }
+  }
+]

@@ -38,17 +38,36 @@
         "description": {"type": "string", "minLength": 1, "maxLength": 400},
         "nonzero": {"type": "boolean"},
         "derivation": {
-          "type": "object", "additionalProperties": false,
-          "required": ["scheme", "keyIndex", "inputLabels"],
-          "properties": {
-            "scheme": {"const": "ML-DSA-65"},
-            "keyIndex": {"const": 0},
-            "inputLabels": {"const": ["seed"]}
-          }
+          "oneOf": [
+            {
+              "type": "object", "additionalProperties": false,
+              "required": ["scheme", "keyIndex", "inputLabels"],
+              "properties": {
+                "scheme": {"enum": ["ML-DSA-65", "erc-8499/lean-sphincs-v1"]},
+                "keyIndex": {"const": 0},
+                "inputLabels": {"const": ["seed"]}
+              }
+            },
+            {
+              "type": "object", "additionalProperties": false,
+              "required": ["scheme", "path"],
+              "properties": {
+                "scheme": {"const": "secp256k1"},
+                "path": {"const": "m/44'/60'/{account}'/0/0"}
+              }
+            }
+          ]
         }
       },
       "if": {"required": ["derivation"]},
-      "then": {"properties": {"bytes": {"const": 1952}}}
+      "then": {
+        "properties": {"nonzero": {"const": true}},
+        "oneOf": [
+          {"properties": {"bytes": {"const": 1952}, "derivation": {"properties": {"scheme": {"const": "ML-DSA-65"}}}}},
+          {"properties": {"bytes": {"const": 36}, "derivation": {"properties": {"scheme": {"const": "erc-8499/lean-sphincs-v1"}}}}},
+          {"properties": {"bytes": {"const": 20}, "derivation": {"properties": {"scheme": {"const": "secp256k1"}}}}}
+        ]
+      }
     },
     "argument": {
       "oneOf": [

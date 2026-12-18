@@ -8,11 +8,12 @@ from .registry import ROOT, Profile, read_json, registry
 
 
 def examples():
-    for path in sorted((ROOT / "examples").glob("*/manifest.json")):
+    for path in sorted((ROOT / "examples").rglob("manifest.json")):
         profile = Profile.load(path.parent)
-        if profile.manifest["kind"] != "address-only":
-            raise ValueError("example cannot register a type")
-        yield path.parent.name, profile
+        name = path.parent.relative_to(ROOT / "examples").as_posix()
+        if profile.manifest.get("label", name) != name:
+            raise ValueError("example label mismatch")
+        yield name, profile
 
 
 def predict(profile, args):
@@ -30,14 +31,14 @@ def predict(profile, args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("list", help="show experimental account labels")
+    commands.add_parser("list", help="show entries and their account type labels")
     commands.add_parser("verify", help="verify all registered types and comparison fixtures")
     path = commands.add_parser("path", help="show the exact labels for the offline signer")
     path.add_argument("label")
     path.add_argument("account", type=int)
     for command, description in (
         ("predict", "calculate a local address from public inputs"),
-        ("example", "evaluate an address-only comparison fixture"),
+        ("example", "evaluate a comparison fixture outside the registry"),
     ):
         sub = commands.add_parser(command, help=description)
         sub.add_argument("label" if command == "predict" else "name")
@@ -54,9 +55,13 @@ def main():
             if args.name not in fixtures:
                 raise ValueError(f"expected one of: {', '.join(fixtures)}")
             return predict(fixtures[args.name], args)
-        profiles = registry()
+        entries = registry()
+        profiles = {label: p for group in entries.values() for label, p in group.items()}
         if args.command == "list":
-            print(*profiles, sep="\n")
+            for entry, group in entries.items():
+                print(entry)
+                for label in group:
+                    print("  " + label)
         elif args.command == "verify":
             for label, profile in profiles.items():
                 print(f"{label}: {len(profile.vectors())} vectors OK")

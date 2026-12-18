@@ -1,31 +1,26 @@
 # Ethereum account type registry
 
-*Design draft 0.1 · Local interoperability experiment*
+*Design draft 0.2 · Local interoperability experiment*
 
 ## Scope
 
-The [SLIP-0028 draft](https://github.com/satoshilabs/slips/blob/f38cd4d893c04c65acfaf30e2f60819d73005ff3/slip-0028.md#path-structure) leaves each coin to specify its script types. The [ERC-8499 draft](https://github.com/johba37/ERCs/blob/de8aeac3923d1be05135ef8898e1a8fa7d4dff41/ERCS/erc-8499.md#account-types) calls these Ethereum account types. The registry maps one exact label to the original address calculation. Two wallets with the same public inputs and the same type should calculate the same address, even when the account has never emitted a log.
+The [SLIP-0028 draft](https://github.com/satoshilabs/slips/blob/85f326aef00e06963f42fee38587fd14dbac2db5/slip-0028.md#path-structure) leaves each coin to specify its script types. The [ERC-8499 draft](https://github.com/johba37/ERCs/blob/a0c584f3bef68feefe71513e3ac041acd55dfca8/ERCS/erc-8499.md#account-types) calls these Ethereum account types.
 
-The specification describes how to recover the inputs, discover accounts and check authority. The manifest covers only the reproducible public calculation. A wallet can support a new address calculation built from existing operations without installing a new calculator. A new scheme, signing policy or discovery method may still require wallet support.
+One entry in [registry.json](../registry.json) describes a shared deployment configuration. Each type under it has a fixed set of initial signing schemes and an exact derivation label. A wallet can support either or both [Lean Account types](../entries/lean-account/v1/README.md). It can predict the address before deployment. Later installations and key rotations keep the original label.
 
 ## Signer interface
 
-1. Select the exact type in a reviewed copy of [registry.json](../registry.json). Give the signer the account number and the input's derivation labels. Treat the embedded slash in the account type as part of one label.
-2. For the two experimental types the signer takes the BIP-39 seed as the SLIP-0021 master secret. Derive `Key(N)` at the ordered labels below. Encode each as ASCII, with decimal integers and no leading zeroes. The 32-byte result provides the seed for FIPS 204 ML-DSA-65 key generation.
-3. Return only the 1,952 raw public key bytes. Resolve any other public creation inputs from the specification. A missing input makes the calculation incomplete.
+1. Read the supported type labels under each entry. Never derive from the grouping ID. Preserve an embedded slash as part of one label.
+2. Give the signer the account number and each derived input’s path. The `path` command returns ordered ASCII labels for post-quantum keys. Numbers are decimal without leading zeroes. A classical input uses a BIP-32 path string.
+3. Use the BIP-39 seed as the SLIP-0021 master secret. The signer takes the 32-byte `Key(N)` at the post-quantum path and uses the specified key generator. Return only the required public inputs. The ML-DSA-65 examples use the FIPS 204 generator and 1,952 raw public bytes. Lean’s inputs are specified [here](../entries/lean-account/v1/README.md#derive-the-public-inputs).
+4. Supply non-derived public inputs such as a deployment nonce separately. Missing data implies incomplete discovery. A device independently decides which paths and operations it permits.
 
-```text
-["SLIP-0028", "60", account, label, "ML-DSA-65", "0", "seed"]
-```
+## Index v2 and manifest v1
 
-The `path` command returns this array for each derived input. The calculator does not handle phrases, seed material or private keys. An input without a derivation rule is supplied separately. A device must independently decide which labels and operations it permits.
+The [schema](../schema.json) defines the manifest shape. The [loader](../account_types/registry.py) and [calculator](../account_types/calculator.py) check the remaining invariants.
 
-## Manifest v1
-
-The [schema](../schema.json) defines the JSON shape. The [loader](../account_types/registry.py) and [calculator](../account_types/calculator.py) check the remaining invariants.
-
-- `registry.json` maps each label to the lowercase SHA-256 digest of the exact UTF-8 bytes of `types/<label>/manifest.json`. Preserve LF line endings. This v1 directory format uses two lowercase path components. Other ERC-8499 labels may need a later directory format.
-- `kind: account` requires one initial ML-DSA-65 key at index 0. `kind: address-only` has no signing path or registry assignment. The only network setting is `local`. Constants are identical on the two reference chains.
+- `entries[id].types[label]` maps each label to the lowercase SHA-256 digest of the exact UTF-8 bytes of `types/<label>/manifest.json`. Preserve LF line endings. Each label occurs once. IDs and labels use two lowercase path components. The loader returns groups indexed by ID, then label. The previous index used a flat map. Its ML-DSA-65 fixtures now live under `examples/erc-8499/` with their original labels and bytes.
+- `kind: account` declares a key path for each derived input. `kind: address-only` has no assigned label. Only types included in the index are registry members. The only network setting is `local`.
 - Each input declares a byte length and whether all-zero bytes are prohibited. The caller supplies exactly those names. Values and constants are even-length, `0x`-prefixed hex. A byte-length check alone cannot establish that a public key or verifier works.
 - When `creationCodeKeccak256` is present, bind `creationCode` to the decoded bytes of the adjacent `creation.hex` after verifying their Ethereum Keccak-256 hash. These bytes are data for hashing. No EVM execution is involved.
 - Evaluate steps in order. An argument names an input, constant, code blob or earlier result. Every value must contribute to the last step. Reject shadows, unused values, unknown operations, missing inputs and malformed encodings.
@@ -39,7 +34,7 @@ The [schema](../schema.json) defines the JSON shape. The [loader](../account_typ
 
 ABI leaves support `address`, `bytes`, `bytes1` through `bytes32` and explicitly sized unsigned integers in 8-bit increments through `uint256`. Integer inputs have exactly the declared width in big-endian bytes. Use JSON arrays for tuples and nonempty dynamic arrays. A tuple may contain arrays. Multidimensional and fixed-size arrays are unsupported. The last operation must be CREATE2. The CLI displays checksummed addresses and can trace each hash and CREATE2 result.
 
-Example from the [proxy manifest](../types/erc-8499/pace-mldsa65-v1/manifest.json), where one array element contains an actor ID and its configuration.
+Example from the [proxy manifest](../examples/erc-8499/pace-mldsa65-v1/manifest.json), where one array element contains an actor ID and its configuration.
 
 ```json
 {
@@ -66,4 +61,4 @@ Address discovery and authority discovery are separate problems.
 
 The registry is a reviewed Git snapshot. A digest detects mismatched files inside a trusted snapshot. Anyone able to replace both the index and its manifests can redirect predictions. Pin a reviewed commit and verify the actual network deployments before use. Registry membership says nothing about authorization, deployment availability or contract safety.
 
-Before supporting production networks, decide how to authenticate releases, represent deployment differences across chains and handle account types with more than one derivation scheme. These examples do not establish that arbitrary factory logic can be expressed by four operations.
+Before supporting production networks, decide how to authenticate releases, represent deployment differences across chains and retain older configurations. These examples do not establish that arbitrary factory logic can be expressed by four operations.

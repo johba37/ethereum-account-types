@@ -97,6 +97,10 @@ def calculate(manifest, inputs, code=None):
         data = raw(inputs[name], spec["bytes"])
         if spec["nonzero"] and not any(data):
             raise ValueError(f"zero {name}")
+        if spec.get("derivation", {}).get("scheme") == "erc-8499/lean-sphincs-v1" and not any(
+            data[18:]
+        ):
+            raise ValueError("zero leanSPHINCS root")
         values[name] = data
 
     referenced = set()

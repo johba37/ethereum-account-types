@@ -1,7 +1,11 @@
 {
-  "version": 1,
-  "types": {
-    "erc-8499/mldsa65-v1": "3d564114a15b847c1a1c9ec714ab48559216de303d1c9e41ba4db9f717a06c05",
-    "erc-8499/pace-mldsa65-v1": "9caef19d5ad385b64aec2d1492003acf43dcfc7b748d25c2ca2e656ec72f9223"
+  "version": 2,
+  "entries": {
+    "lean-account/v1": {
+      "types": {
+        "erc-8499/lean-v1-pq": "9a77d8b0ff104955251e10b5d0f9ca4b772e9ed0079b93b00417459a9d4662d2",
+        "erc-8499/lean-v1-hybrid": "66a4482ff42776a91d549c0c83ba82cbba50e9d064cf2ba2a23445c2082c64bd"
+      }
+    }
   }
 }

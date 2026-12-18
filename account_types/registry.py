@@ -51,10 +51,14 @@ def validate_manifest(data):
         raise ValueError(f"manifest {error.json_path}: {error.message[:180]}")
     if type(data["version"]) is not int:
         raise ValueError("invalid version")
-    derived = [v for v in data["inputs"].values() if "derivation" in v]
+    derived = [v["derivation"]["scheme"] for v in data["inputs"].values() if "derivation" in v]
     if data["kind"] == "account":
-        if len(derived) != 1 or not LABEL.fullmatch(data["label"]):
-            raise ValueError("v1 account requires one derived ML-DSA-65 key and a valid label")
+        if not LABEL.fullmatch(data["label"]) or sorted(derived) not in (
+            ["ML-DSA-65"],
+            ["erc-8499/lean-sphincs-v1"],
+            ["erc-8499/lean-sphincs-v1", "secp256k1"],
+        ):
+            raise ValueError("invalid type label or unsupported initial schemes")
     elif derived:
         raise ValueError("address-only example cannot assign a derivation")
 
@@ -87,6 +91,11 @@ class Profile:
         for name, spec in self.manifest["inputs"].items():
             if "derivation" in spec:
                 rule = spec["derivation"]
+                if rule["scheme"] == "secp256k1":
+                    if account >= 2**31:
+                        raise ValueError("account exceeds BIP-32 child index range")
+                    result[name] = rule["path"].format(account=account)
+                    continue
                 result[name] = [
                     "SLIP-0028",
                     "60",
@@ -120,32 +129,45 @@ class Profile:
 
 
 def registry(root=ROOT):
+    """Return one group per deployment configuration, keyed by its catalog ID."""
     data = read_json(root / "registry.json")
-    check_shape(data, {"version", "types"})
+    check_shape(data, {"version", "entries"})
     if (
         type(data["version"]) is not int
-        or data["version"] != 1
-        or not isinstance(data["types"], dict)
-        or not data["types"]
+        or data["version"] != 2
+        or not isinstance(data["entries"], dict)
+        or not data["entries"]
     ):
         raise ValueError("invalid or empty registry")
-    profiles = {}
-    for label, digest in data["types"].items():
+    groups = {}
+    folders = set()
+    for entry, config in data["entries"].items():
+        check_shape(config, {"types"})
         if (
-            not LABEL.fullmatch(label)
-            or not isinstance(digest, str)
-            or not re.fullmatch("[0-9a-f]{64}", digest)
+            not LABEL.fullmatch(entry)
+            or not isinstance(config["types"], dict)
+            or not config["types"]
         ):
-            raise ValueError("invalid registry entry")
-        folder = root / "types" / label
-        if not folder.resolve().is_relative_to((root / "types").resolve()):
-            raise ValueError("type outside registry")
-        profile = Profile.load(folder, digest)
-        if profile.manifest.get("label") != label or not (folder / "specification.md").is_file():
-            raise ValueError(f"missing specification or label mismatch for {label}")
-        profiles[label] = profile
-    if {p.parent for p in (root / "types").rglob("manifest.json")} != {
-        p.folder for p in profiles.values()
-    }:
+            raise ValueError("invalid or empty registry entry")
+        if not (root / "entries" / entry / "README.md").is_file():
+            raise ValueError(f"missing specification for {entry}")
+        groups[entry] = {}
+        for label, digest in config["types"].items():
+            if (
+                not LABEL.fullmatch(label)
+                or label in data["entries"]
+                or not isinstance(digest, str)
+                or not re.fullmatch("[0-9a-f]{64}", digest)
+            ):
+                raise ValueError("invalid type label or digest")
+            folder = root / "types" / label
+            if folder in folders or not folder.resolve().is_relative_to((root / "types").resolve()):
+                raise ValueError("duplicate or misplaced account type")
+            profile = Profile.load(folder, digest)
+            if profile.manifest.get("label") != label:
+                raise ValueError(f"label mismatch for {label}")
+            groups[entry][label] = profile
+            folders.add(folder)
+    if {p.parent for p in (root / "types").rglob("manifest.json")} != folders:
         raise ValueError("unlisted account type")
-    return profiles
+    return groups

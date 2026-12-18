@@ -1,8 +1,8 @@
 # Lean Account with two initial signers
 
-[Manifest](manifest.json) · [Public vectors](vectors.json) · [Independent check](../../docs/reproduce.md#lean-account)
+[Manifest](manifest.json) · [Public vectors](vectors.json) · [Independent check](../../docs/reproduce.md#lean-account-comparison)
 
-**Address-only fixture.** This targets [UniversalAccountFactory at b7ddb55](https://github.com/kassandraoftroy/lean-account/blob/b7ddb5545e9c24c8c3e27eae71484b0a63774df5/src/UniversalAccountFactory.sol), which has a different construction from the [Ethlabs LeanActorsAccountFactory](https://github.com/ethlabs-org/portable-account-core-interface/blob/6a9b85e6370002e0d211144f93aed26cdb58fbf0/implementations/lean-account/src/LeanActorsAccountFactory.sol). The local factory address is a test deployment. The example makes no assumptions about a user's key paths.
+**Address-only fixture.** This deployment uses a different local factory from the [bootloader entry](../../entries/lean-account/v1/README.md). This targets [UniversalAccountFactory at b7ddb55](https://github.com/kassandraoftroy/lean-account/blob/b7ddb5545e9c24c8c3e27eae71484b0a63774df5/src/UniversalAccountFactory.sol), which has a different construction from the [Ethlabs LeanActorsAccountFactory](https://github.com/ethlabs-org/portable-account-core-interface/blob/6a9b85e6370002e0d211144f93aed26cdb58fbf0/implementations/lean-account/src/LeanActorsAccountFactory.sol). The local factory address is a test deployment. The example makes no assumptions about a user's key paths.
 
 ```sh
 uv run --locked python -m account_types example lean-account --vector 1 --trace

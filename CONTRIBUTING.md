@@ -1,14 +1,10 @@
 # Proposing an account type
 
-Start with an address-only fixture under `examples/` if the origin of the keys, address algorithm or recovery procedure is still unsettled.
+An entry groups account types that share an original deployment configuration. Use an existing entry when the bootloader, factory and address rules still apply. An implementation installed later at the same address does not need a new entry.
 
-For a proposed registry entry, create `types/<namespace>/<name>/` and include the following files.
+1. Write or extend `entries/<id>/README.md`. Identify the immutable deployment inputs, source revision, compiler settings and signer configurations. Document each proposed type label, its provenance, paths, input encodings, discovery and backup requirements, and how to verify permissions and signing requests after migration.
+2. Create `types/<label>/manifest.json` and `vectors.json` per [schema](schema.json) and [design](docs/design.md). A new initial scheme set or incompatible derivation needs a separate label. Include exact public inputs, paths, intermediate hashes and predicted addresses. Pin any required creation bytes in `creation.hex` with their Keccak-256 digest and redistribution terms.
+3. Put the SHA-256 digest of the manifest under the entry’s `types` in [registry.json](registry.json). Keep entry IDs separate from type labels. Link the entry in the README. Preserve previously issued labels and calculations for recovery.
+4. Run `make check`. Compare predictions with an independent implementation or deployed factory on a disposable chain. Include [reproduction instructions](docs/reproduce.md).
 
-1. **specification.md** defines a label you are entitled to use, the fixed initial schemes, exact input encodings and paths, backup requirements and the address calculation. Describe use before deployment, current and retired key discovery, reverse lookup limits, permissions per chain, signing and verification. Include any classical paths and stateful key recovery requirements. Identify which cases a wallet cannot recover from the phrase alone.
-2. **manifest.json** follows the [schema](schema.json) and [design](docs/design.md). V1 only admits the local ML-DSA-65 profile for registered derivation. Propose a format extension when necessary.
-3. **creation.hex** supplies the exact creation bytes when needed. Pin their Keccak-256 digest, upstream source revision, compiler settings and redistribution terms.
-4. **vectors.json** contains public inputs, exact derivation paths, intermediate hashes and expected checksummed addresses. Compare against an independent implementation or deployed factory in a disposable environment. Include the reproduction command. Never commit private keys or real wallet backups.
-
-Add the SHA-256 digest of the manifest to [registry.json](registry.json) and link the specification in the README. Run `make check`. Reviewers should reproduce the vectors and check the label's provenance before accepting the entry.
-
-Preserve previously published labels and their manifests. Corrections to the surrounding documentation can retain the label. New address calculations require new labels. Leave old entries available to restoring wallets.
+Use `examples/` for comparisons outside the registry. Never commit private keys or real wallet backups.

@@ -15,25 +15,90 @@ DIRECT = "erc-8499/mldsa65-v1"
 PROXY = "erc-8499/pace-mldsa65-v1"
 
 
+ENTRY = "lean-account/v1"
+PQ = "erc-8499/lean-v1-pq"
+HYBRID = "erc-8499/lean-v1-hybrid"
+
+
 @pytest.fixture
 def direct():
-    return registry()[DIRECT]
+    return Profile.load(ROOT / "examples" / DIRECT)
 
 
 def test_catalog_and_vectors():
     Draft202012Validator.check_schema(read_json(ROOT / "schema.json"))
     catalog = registry()
-    assert {DIRECT, PROXY} <= catalog.keys()
-    for profile in catalog.values():
-        assert profile.vectors()
+    assert set(catalog) == {ENTRY}
+    assert set(catalog[ENTRY]) == {PQ, HYBRID}
+    pq, hybrid = catalog[ENTRY][PQ], catalog[ENTRY][HYBRID]
+    for field in ("factory", "pqVerifier", "proxyHash"):
+        assert pq.manifest["constants"][field] == hybrid.manifest["constants"][field]
+    for profile in (pq, hybrid):
+        first, second = profile.vectors()
+        assert first["paths"] == second["paths"]
+        assert first["inputs"]["key"] == second["inputs"]["key"]
+        assert [int(v["inputs"]["nonce"], 16) for v in (first, second)] == [0, 1]
+        assert first["expected"]["account"] != second["expected"]["account"]
+    assert pq.vectors()[0]["inputs"]["key"] != hybrid.vectors()[0]["inputs"]["key"]
+    assert pq.vectors()[0]["expected"]["account"] == "0x2494b31b5cF23eD8854AC0FD3111f92E527ca5fc"
     assert (
-        catalog[DIRECT].vectors()[0]["expected"]["address"]
-        == "0x16D61a1b56250406221578689596623b6F452eec"
+        hybrid.vectors()[0]["expected"]["account"] == "0x119d3276A404Fa054Ae30FB5D2105a904E322851"
     )
+
+
+def test_signer_paths():
+    pq, hybrid = registry()[ENTRY][PQ], registry()[ENTRY][HYBRID]
+    for label, profile in [(PQ, pq), (HYBRID, hybrid)]:
+        assert profile.paths(2)["key"] == [
+            "SLIP-0028",
+            "60",
+            "2",
+            label,
+            "erc-8499/lean-sphincs-v1",
+            "0",
+            "seed",
+        ]
+    assert "owner" not in pq.paths(2)
+    assert hybrid.paths(2)["owner"] == "m/44'/60'/2'/0/0"
+    with pytest.raises(ValueError, match="BIP-32"):
+        hybrid.paths(2**31)
+
+
+def test_reject_invalid_lean_inputs():
+    profile = registry()[ENTRY][HYBRID]
+    inputs = profile.vectors()[0]["inputs"]
+    for field, value in (
+        ("owner", "0x" + "00" * 20),
+        ("key", "0x" + "12" * 18 + "00" * 18),
+        ("nonce", "0x01"),
+    ):
+        with pytest.raises(ValueError):
+            profile.predict({**inputs, field: value})
+    for field in inputs:
+        with pytest.raises(ValueError):
+            profile.predict({k: v for k, v in inputs.items() if k != field})
+    profile.manifest["inputs"]["key"]["bytes"] = 1952
+    with pytest.raises(ValueError):
+        validate_manifest(profile.manifest)
+
+
+def test_reject_cross_listing(tmp_path):
+    shutil.copytree(ROOT / "types", tmp_path / "types")
+    shutil.copytree(ROOT / "entries", tmp_path / "entries")
+    data = read_json(ROOT / "registry.json")
+    data["entries"]["lean-account/v2"] = data["entries"][ENTRY]
+    shutil.copytree(tmp_path / "entries" / ENTRY, tmp_path / "entries/lean-account/v2")
+    (tmp_path / "registry.json").write_text(json.dumps(data))
+    with pytest.raises(ValueError, match="duplicate"):
+        registry(tmp_path)
+
+
+def test_old_labels_are_examples_only(direct):
+    proxy = Profile.load(ROOT / "examples" / PROXY)
     assert (
-        catalog[PROXY].vectors()[0]["expected"]["address"]
-        == "0x2a6477882b404100AE0fDAfa431D74f302D39eF4"
+        direct.vectors()[0]["expected"]["address"] == "0x16D61a1b56250406221578689596623b6F452eec"
     )
+    assert proxy.vectors()[0]["expected"]["address"] == "0x2a6477882b404100AE0fDAfa431D74f302D39eF4"
 
 
 def test_eip1014_example_zero():
@@ -52,7 +117,7 @@ def test_label_is_one_component(direct):
 
 def test_same_input_different_construction(direct):
     vector = direct.vectors()[0]
-    proxy = registry()[PROXY]
+    proxy = Profile.load(ROOT / "examples" / PROXY)
     same = proxy.predict(vector["inputs"])
     assert same.trace["actorId"] == vector["expected"]["actorId"]
     assert same.address != vector["expected"]["address"]
@@ -77,8 +142,9 @@ def test_code_and_manifest_pins(direct, tmp_path):
     with pytest.raises(ValueError, match="code hash"):
         replace(direct, code=direct.code + b"\x00").predict(inputs)
     shutil.copytree(ROOT / "types", tmp_path / "types")
+    shutil.copytree(ROOT / "entries", tmp_path / "entries")
     shutil.copy(ROOT / "registry.json", tmp_path)
-    file = tmp_path / "types" / DIRECT / "manifest.json"
+    file = tmp_path / "types" / PQ / "manifest.json"
     file.write_bytes(file.read_bytes() + b" ")
     with pytest.raises(ValueError, match="digest mismatch"):
         registry(tmp_path)
@@ -160,19 +226,20 @@ def test_winterlock_has_two_distinct_addresses():
     assert winter.paths(0) == {}
 
 
-def test_cli_public_file(direct, tmp_path, monkeypatch, capsys):
-    v = direct.vectors()[1]
+def test_cli_public_file(tmp_path, monkeypatch, capsys):
+    v = registry()[ENTRY][HYBRID].vectors()[1]
     file = tmp_path / "public.json"
     file.write_text(json.dumps(v["inputs"]))
     monkeypatch.setattr(
-        sys, "argv", ["account_types", "predict", DIRECT, "--inputs", str(file), "--trace"]
+        sys, "argv", ["account_types", "predict", HYBRID, "--inputs", str(file), "--trace"]
     )
     main()
     assert json.loads(capsys.readouterr().out) == v["expected"]
 
 
-def test_cli_rejects_unknown_labels(monkeypatch, capsys):
-    monkeypatch.setattr(sys, "argv", ["account_types", "path", "winterlock", "0"])
+@pytest.mark.parametrize("name", ["winterlock", ENTRY, DIRECT, PROXY])
+def test_cli_rejects_unknown_labels(name, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["account_types", "path", name, "0"])
     with pytest.raises(SystemExit) as exc:
         main()
     assert exc.value.code == 2 and "unknown label" in capsys.readouterr().err

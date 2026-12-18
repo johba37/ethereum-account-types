@@ -1,0 +1,46 @@
+[
+  {
+    "account": 0,
+    "paths": {
+      "key": [
+        "SLIP-0028",
+        "60",
+        "0",
+        "erc-8499/lean-v1-pq",
+        "erc-8499/lean-sphincs-v1",
+        "0",
+        "seed"
+      ]
+    },
+    "inputs": {
+      "key": "0xa98abc611a3853e9f51215303c43e1a11af4c2f0166e5ab7e77e141f629de5fcc464e606",
+      "nonce": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "expected": {
+      "salt": "0x90520b1c7cb1d3a8ea89a812a32ca4c90bf07856382e662f17e78d6a63e8c880",
+      "account": "0x2494b31b5cF23eD8854AC0FD3111f92E527ca5fc"
+    }
+  },
+  {
+    "account": 0,
+    "paths": {
+      "key": [
+        "SLIP-0028",
+        "60",
+        "0",
+        "erc-8499/lean-v1-pq",
+        "erc-8499/lean-sphincs-v1",
+        "0",
+        "seed"
+      ]
+    },
+    "inputs": {
+      "key": "0xa98abc611a3853e9f51215303c43e1a11af4c2f0166e5ab7e77e141f629de5fcc464e606",
+      "nonce": "0x0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    "expected": {
+      "salt": "0x11f721c9984e0134b3489426da990c4b2e64e9f5e8e5465ce00c8e356b360caa",
+      "account": "0xcBA3d0503C454Bf3df256E597cA67e9F7bDCc180"
+    }
+  }
+]

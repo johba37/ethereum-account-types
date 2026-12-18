@@ -1,46 +1,44 @@
 # Ethereum account types
 
-Given a public key and an account type, can a wallet recover a smart account's address before deployment?
+A restoring wallet can know the right keys and still miss an account that received ETH before deployment. This experimental registry records how to reconstruct the address from the original public inputs.
 
-This experimental registry pairs each [ERC-8499 account type](https://github.com/johba37/ERCs/blob/de8aeac3923d1be05135ef8898e1a8fa7d4dff41/ERCS/erc-8499.md#account-types) with a versioned address calculation, its original deployment inputs and public test vectors. One offline calculator evaluates all four examples using concatenation, Keccak-256, ABI encoding and CREATE2. It needs no RPC, PACE events, private keys or account-specific plugins.
+## Registry
 
-**Local fixtures only.** The entries use test deployments and public test keys. Do not send funds to these addresses. This repository has no official registry status.
+| Entry | Initial signers | Proposed ERC-8499 account type |
+| --- | --- | --- |
+| [Lean Account bootloader v1](entries/lean-account/v1/README.md) | leanSPHINCS only | [`erc-8499/lean-v1-pq`](types/erc-8499/lean-v1-pq/manifest.json) |
+| ↳ Same bootloader | ECDSA + leanSPHINCS, in that order | [`erc-8499/lean-v1-hybrid`](types/erc-8499/lean-v1-hybrid/manifest.json) |
+
+One factory and bootloader can serve many wallet implementations. The two initial signer sets have separate derivation labels under the [ERC-8499 draft](https://github.com/johba37/ERCs/blob/a0c584f3bef68feefe71513e3ac041acd55dfca8/ERCS/erc-8499.md#account-types). The signer uses the selected type label in the post-quantum path. The catalog ID `lean-account/v1` groups the two types.
+
+**Local experiment.** The version, paths and labels are proposals in this repository. Ethereum and the Lean Account project have not designated this deployment as canonical. The fixtures use public test keys.
+
+[Registry index](registry.json) · [Manifest schema](schema.json) · [Design](docs/design.md) · [Independent checks](docs/reproduce.md)
 
 ## Try it
 
-With [uv](https://docs.astral.sh/uv/) and Python 3.12 or 3.13, run these commands from the repository root. The first run installs the locked dependencies.
+With [uv](https://docs.astral.sh/uv/) and Python 3.12 or 3.13, run these from the repository root.
 
 ```sh
+uv run --locked python -m account_types list
+uv run --locked python -m account_types path erc-8499/lean-v1-hybrid 0
+uv run --locked python -m account_types predict erc-8499/lean-v1-hybrid --vector 0 --trace
 uv run --locked python -m account_types verify
-uv run --locked python -m account_types path erc-8499/mldsa65-v1 0
-uv run --locked python -m account_types predict erc-8499/mldsa65-v1 --vector 0 --trace
 ```
 
-The first vector gives `0x16D61a1b56250406221578689596623b6F452eec`. To supply your own public key, replace `--vector 0` with `--inputs public.json`. Use the `inputs` object from a [vector](types/erc-8499/mldsa65-v1/vectors.json) as the file format. Use only public data. A wallet sends the path to its signer and receives the original public key at index 0.
+The hybrid example gives `0x119d3276A404Fa054Ae30FB5D2105a904E322851`. Replace `--vector 0` with `--inputs public.json` to supply the public `inputs` object from a [vector](types/erc-8499/lean-v1-hybrid/vectors.json). No RPC or private key is needed. The calculator predicts an address. Wallets verify use and current permissions separately.
 
-## Experimental registry
+## Examples outside the registry
 
-[Registry index](registry.json) · [Manifest schema](schema.json) · [Design draft](docs/design.md)
-
-| Label | Address calculation | Files |
-| --- | --- | --- |
-| [`erc-8499/mldsa65-v1`](types/erc-8499/mldsa65-v1/specification.md) | Direct account with a public key commitment as constructor argument | [Manifest](types/erc-8499/mldsa65-v1/manifest.json) · [Vectors](types/erc-8499/mldsa65-v1/vectors.json) |
-| [`erc-8499/pace-mldsa65-v1`](types/erc-8499/pace-mldsa65-v1/specification.md) | ERC-1967 proxy initialized with one ML-DSA-65 admin | [Manifest](types/erc-8499/pace-mldsa65-v1/manifest.json) · [Vectors](types/erc-8499/pace-mldsa65-v1/vectors.json) |
-
-## Compatibility experiments
-
-These fixtures exercise other address calculations without assigning a derivation label to either project.
-
-| Example | What it tests |
+| Example name | What it tests |
 | --- | --- |
-| [Winterlock](examples/winterlock/README.md) | Two CREATE2 calculations in sequence, from an initial manager key to a FlatOwner and its solo Safe |
-| [Lean Account](examples/lean-account/README.md) | Ordered hybrid signers and a deployment nonce encoded in the salt with fixed proxy init code |
+| [`erc-8499/mldsa65-v1`](examples/erc-8499/mldsa65-v1/specification.md) | Direct account with a public key commitment |
+| [`erc-8499/pace-mldsa65-v1`](examples/erc-8499/pace-mldsa65-v1/specification.md) | Proxy initialized with one ML-DSA-65 admin |
+| [`winterlock`](examples/winterlock/README.md) | Two CREATE2 calculations from a manager key to FlatOwner and its solo Safe |
+| [`lean-account`](examples/lean-account/README.md) | Earlier comparison using a separate local factory and explicit public keys |
 
 ```sh
-uv run --locked python -m account_types example winterlock --vector 0 --trace
-uv run --locked python -m account_types example lean-account --vector 1 --trace
+uv run --locked python -m account_types example erc-8499/mldsa65-v1 --vector 0 --trace
 ```
 
-**What this establishes.** A single interpreter can reproduce these four constructions. Each wallet still needs trusted manifests, the appropriate key derivation and a way to check live permissions. See [recovery limits](docs/design.md#recovery).
-
-Run `make check` for the registry, tests, lint and formatting. See [independent checks](docs/reproduce.md) for the Solidity and viem comparisons, [contributing](CONTRIBUTING.md) to add a type and [notices](NOTICE.md) for upstream materials.
+Run `make check` for the registry, tests, lint and formatting. See [contributing](CONTRIBUTING.md) to add a type and [notices](NOTICE.md) for upstream materials.
