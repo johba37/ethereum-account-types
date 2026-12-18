@@ -15,6 +15,8 @@ DIRECT = "mldsa65-v1"
 PROXY = "pace-mldsa65-v1"
 PQ = "lean-v1-pq"
 HYBRID = "lean-v1-hybrid"
+EOA_INDEX = "eoa-index"
+EOA_ACCOUNT = "eoa-account"
 
 
 @pytest.fixture
@@ -25,7 +27,7 @@ def direct():
 def test_catalog_and_vectors():
     Draft202012Validator.check_schema(read_json(ROOT / "schema.json"))
     catalog = registry()
-    assert set(catalog) == {PQ, HYBRID, DIRECT, PROXY}
+    assert set(catalog) == {PQ, HYBRID, DIRECT, PROXY, EOA_INDEX, EOA_ACCOUNT}
     pq, hybrid = catalog[PQ], catalog[HYBRID]
     for field in ("factory", "pqVerifier", "proxyHash"):
         assert pq.manifest["constants"][field] == hybrid.manifest["constants"][field]
@@ -81,7 +83,14 @@ def test_reject_invalid_lean_inputs():
 def test_cli_lists_script_labels(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["account_types", "list"])
     main()
-    assert capsys.readouterr().out.splitlines() == [PQ, HYBRID, DIRECT, PROXY]
+    assert capsys.readouterr().out.splitlines() == [
+        PQ,
+        HYBRID,
+        DIRECT,
+        PROXY,
+        EOA_INDEX,
+        EOA_ACCOUNT,
+    ]
 
 
 def test_reject_duplicate_script_label(tmp_path):
@@ -281,3 +290,59 @@ def test_cli_rejects_unknown_labels(name, monkeypatch, capsys):
     with pytest.raises(SystemExit) as exc:
         main()
     assert exc.value.code == 2 and "unknown label" in capsys.readouterr().err
+
+
+def test_existing_eoa_types():
+    index, account = registry()[EOA_INDEX], registry()[EOA_ACCOUNT]
+    assert index.paths(1)["eoa"] == "m/44'/60'/0'/0/1"
+    assert account.paths(1)["eoa"] == "m/44'/60'/1'/0/0"
+    with pytest.raises(ValueError, match="BIP-32"):
+        index.paths(2**31)
+    first, second = index.vectors(), account.vectors()
+    assert first[0]["paths"] == second[0]["paths"]
+    assert first[0]["expected"] == second[0]["expected"]
+    assert first[0]["expected"]["account"] == registry()[HYBRID].vectors()[0]["inputs"]["owner"]
+    assert first[1]["expected"] != second[1]["expected"]
+    for profile in (index, account):
+        for v in profile.vectors():
+            assert v["expected"] == {"account": v["inputs"]["eoa"]}
+
+
+def test_existing_eoa_rejects_bad_address():
+    profile = registry()[EOA_INDEX]
+    for value in ("0x" + "00" * 20, "0x" + "11" * 19, "0x" + "11" * 32):
+        with pytest.raises(ValueError):
+            profile.predict({"eoa": value})
+
+
+def test_existing_eoa_manifest_shape():
+    for change in (
+        lambda m: m["constants"].update(extra="0x01"),
+        lambda m: m["steps"].insert(0, {"id": "hash", "op": "keccak256", "args": ["eoa"]}),
+        lambda m: m["inputs"].update(
+            nonce={"bytes": 32, "description": "Deployment nonce", "nonzero": False}
+        ),
+        lambda m: m["inputs"]["eoa"]["derivation"].update(path="m/44'/60'/0'/{account}/0"),
+    ):
+        manifest = json.loads(json.dumps(registry()[EOA_INDEX].manifest))
+        change(manifest)
+        with pytest.raises(ValueError):
+            validate_manifest(manifest)
+
+
+def test_address_step_only_last(direct):
+    vector = direct.vectors()[0]
+    steps = direct.manifest["steps"]
+    steps.append({"id": "copy", "op": "address", "args": [steps[-1]["id"]]})
+    assert direct.predict(vector["inputs"]).address == vector["expected"]["address"]
+    with pytest.raises(ValueError, match="only for an existing EOA"):
+        validate_manifest(direct.manifest)
+    steps.insert(0, {"id": "early", "op": "address", "args": ["publicKey"]})
+    with pytest.raises(ValueError, match="last step"):
+        direct.predict(vector["inputs"])
+    example = {k: v for k, v in direct.manifest.items() if k != "label"}
+    example["kind"] = "address-only"
+    for spec in example["inputs"].values():
+        spec.pop("derivation", None)
+    with pytest.raises(ValueError, match="address-only example"):
+        validate_manifest(example)

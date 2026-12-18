@@ -4,7 +4,7 @@
 
 ## Scope
 
-The [SLIP-0028 draft](https://github.com/satoshilabs/slips/blob/85f326aef00e06963f42fee38587fd14dbac2db5/slip-0028.md#path-structure) leaves each coin to specify its script types. The [ERC-8499 draft](https://github.com/johba37/ERCs/blob/f8b01aec25aa9ede2f0f1e8554e553e3babc64d8/ERCS/erc-8499.md#account-types) calls these Ethereum account types.
+The [SLIP-0028 draft](https://github.com/satoshilabs/slips/blob/f38cd4d893c04c65acfaf30e2f60819d73005ff3/slip-0028.md#path-structure) leaves each coin to specify its script types. The [ERC-8499 draft](https://github.com/johba37/ERCs/blob/f8b01aec25aa9ede2f0f1e8554e553e3babc64d8/ERCS/erc-8499.md#account-types) calls these Ethereum account types.
 
 Each label in [registry.json](../registry.json) selects the initial signing schemes, key paths and address calculation. The two [Lean Account scripts](lean-account.md) share a factory and use different initial signer lists. Later installations and key rotations keep the original label.
 
@@ -31,8 +31,9 @@ The [schema](../schema.json) defines the manifest shape. The [loader](../account
 | `keccak256` | One byte string | 32-byte Ethereum Keccak digest |
 | `abi` | Canonical `types` and corresponding `args` | [Solidity ABI encoding](https://docs.soliditylang.org/en/latest/abi-spec.html). An optional `function` prepends the first four bytes of Keccak of `name(type1,type2,...)` |
 | `create2` | Factory (20 bytes), salt (32), init code hash (32) | Last 20 bytes of `keccak256(0xff ‖ factory ‖ salt ‖ initHash)` per [EIP-1014](https://eips.ethereum.org/EIPS/eip-1014) |
+| `address` | One 20-byte value | The value itself. Only as the single step of an [existing EOA](eoa.md) type |
 
-ABI leaves support `address`, `bytes`, `bytes1` through `bytes32` and explicitly sized unsigned integers in 8-bit increments through `uint256`. Integer inputs have exactly the declared width in big-endian bytes. Use JSON arrays for tuples and nonempty dynamic arrays. A tuple may contain arrays. Multidimensional and fixed-size arrays are unsupported. The last operation must be CREATE2. The CLI displays checksummed addresses and can trace each hash and CREATE2 result.
+ABI leaves support `address`, `bytes`, `bytes1` through `bytes32` and explicitly sized unsigned integers in 8-bit increments through `uint256`. Integer inputs have exactly the declared width in big-endian bytes. Use JSON arrays for tuples and nonempty dynamic arrays. A tuple may contain arrays. Multidimensional and fixed-size arrays are unsupported. The last operation must be CREATE2, or `address` for an existing EOA. The CLI displays checksummed addresses and can trace each hash and CREATE2 result.
 
 Example from the [proxy manifest](../types/pace-mldsa65-v1/manifest.json), where one array element contains an actor ID and its configuration.
 
@@ -56,6 +57,14 @@ Address discovery and authority discovery are separate problems.
 - Query available reverse indexes independently. An incoming signer may know a registered key without knowing the original inputs. A log is a candidate. Confirm the current code, verifier, live credentials and permissions for the action on the requested chain.
 - Retired keys count as used. Preserve known allocated indices, original labels and any additional creation inputs across upgrades. Check explicit requests past gaps. Missing data or a failed chain check implies incomplete discovery. A successfully recovered address alone cannot establish the next safe key index.
 - A factory, original implementation or initializer change that changes the predicted address for the same public inputs needs a new label. Rotating a key or migrating existing code in place preserves the original creation rules.
+
+## Default account
+
+The [EIP-8141 draft](https://github.com/ethereum/EIPs/blob/441aaabadc22f18811908b9c446d4301a32e3927/EIPS/eip-8141.md) lets an account sign with a key in its storage and no contract code. It reaches the registry in three ways.
+
+- **Existing EOA.** The EOA keeps its address and adopts a post-quantum key. The [`eoa-index` and `eoa-account`](eoa.md) types cover it with the `address` operation.
+- **New account without code.** A CREATE2 factory deploys initcode that delegates to the default code and holds the key. The existing operations express this once that initcode is specified. No row yet.
+- **Bootloader.** An account created by the [Lean Account bootloader](lean-account.md) that later loads the default account keeps its `lean-v1-*` label. Only authority discovery changes.
 
 ## Trust and open questions
 

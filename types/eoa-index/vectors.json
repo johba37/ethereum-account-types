@@ -1,0 +1,38 @@
+[
+  {
+    "account": 0,
+    "paths": {
+      "eoa": "m/44'/60'/0'/0/0"
+    },
+    "inputs": {
+      "eoa": "0xF278cF59F82eDcf871d630F28EcC8056f25C1cdb"
+    },
+    "expected": {
+      "account": "0xF278cF59F82eDcf871d630F28EcC8056f25C1cdb"
+    }
+  },
+  {
+    "account": 1,
+    "paths": {
+      "eoa": "m/44'/60'/0'/0/1"
+    },
+    "inputs": {
+      "eoa": "0xf785bD075874b8423D3583728a981399f31e95aA"
+    },
+    "expected": {
+      "account": "0xf785bD075874b8423D3583728a981399f31e95aA"
+    }
+  },
+  {
+    "account": 2,
+    "paths": {
+      "eoa": "m/44'/60'/0'/0/2"
+    },
+    "inputs": {
+      "eoa": "0x60Af1c6A5D03F9f1B1b74931499bC99E72fF8DA9"
+    },
+    "expected": {
+      "account": "0x60Af1c6A5D03F9f1B1b74931499bC99E72fF8DA9"
+    }
+  }
+]

@@ -24,6 +24,16 @@ cd "$WORK"
 
 The [public key check](../tools/check_lean_keys.py) uses the pinned [leanSPHINCS generator](https://github.com/ethereum/lean-sphincs/blob/79f5ff35279a9925965e460dd00649b293465926/evm/sphincs.py) with native Keccak and SHAKE functions, plus Foundry’s `cast` for the BIP-32 address. The [shared specification](lean-account.md) specifies the proposed derivations. The checks use public test words only.
 
+## Existing EOAs
+
+```sh
+cd "$REGISTRY"
+uv run --locked python tools/check_eoa.py
+cd "$WORK"
+```
+
+The [EOA check](../tools/check_eoa.py) rederives every `eoa-index` and `eoa-account` vector with Foundry's `cast` from the public test words. The [shared specification](eoa.md) gives the two paths.
+
 ## Reference wallet
 
 The [reference check](../tools/check_reference.py) uses the upstream signer, factory predictions and actual local deployments. It compares creation bytes, paths, raw public keys, commitments, init hashes and addresses for accounts 0 and 1 of both types. The public BIP-39 fixture uses 23 copies of `abandon` followed by `art` and an empty passphrase.

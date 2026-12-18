@@ -1,6 +1,6 @@
 # Proposing a script type
 
-Choose a unique short label, such as `mldsa65-v1`. This registry accepts up to 255 lowercase ASCII letters, digits, dots, underscores or hyphens, starting with a letter or digit. Independent types use a domain you control followed by `/` and a name. Keep the full label for any existing accounts.
+Choose a unique short label, such as `mldsa65-v1`. This registry accepts up to 255 lowercase ASCII letters, digits, dots, underscores or hyphens, starting with a letter or digit. Independent types use a domain you control followed by `/` and a name. Keep the full label for any existing accounts. Don't use `default`: SLIP-0028 reserves it for coins whose addresses are all of one kind.
 
 Reuse an existing label when its initial key derivation, signer set and address calculation still apply. Assign a new label when any of these changes. Installing another implementation at the same address keeps the original label.
 

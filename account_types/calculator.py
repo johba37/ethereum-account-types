@@ -131,14 +131,21 @@ def calculate(manifest, inputs, code=None):
         elif op == "create2" and len(args) == 3:
             result = create2(*(read(ref) for ref in args))
             trace[name] = to_checksum_address(result)
+        elif op == "address" and len(args) == 1:
+            if step is not manifest["steps"][-1]:
+                raise ValueError("address must be the last step")
+            result = read(args[0])
+            if len(result) != 20:
+                raise ValueError("address requires a 20-byte value")
+            trace[name] = to_checksum_address(result)
         else:
             raise ValueError(f"invalid operation or arity: {op}")
         if len(result) > MAX_BYTES:
             raise ValueError("step result too large")
         values[name] = result
 
-    if manifest["steps"][-1]["op"] != "create2":
-        raise ValueError("last step must be create2")
+    if manifest["steps"][-1]["op"] not in ("create2", "address"):
+        raise ValueError("last step must be create2 or address")
     unused = set(values) - referenced - {name}
     if unused:
         raise ValueError(f"unused values: {sorted(unused)}")
