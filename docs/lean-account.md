@@ -2,12 +2,12 @@
 
 One [UniversalAccountFactory](https://github.com/kassandraoftroy/lean-account/blob/b7ddb5545e9c24c8c3e27eae71484b0a63774df5/src/UniversalAccountFactory.sol) deploys an ERC-1967 proxy pointing to a shared initial implementation. The account can install a compatible implementation immediately or later. A different destination leaves the predicted address unchanged.
 
-`lean-account/v1` identifies this local deployment configuration. The two account type labels below and the custom scheme label are experimental choices for ERC-8499 interoperability tests. They do not designate an Ethereum deployment or an upstream key convention.
+The two script types below share a local deployment configuration. Their labels and key paths are proposals for ERC-8499 interoperability tests.
 
-| Type and manifest | Initial signer list | Public fixtures |
+| Script type and address calculation | Initial signer list | Public fixtures |
 | --- | --- | --- |
-| [`erc-8499/lean-v1-pq`](../../../types/erc-8499/lean-v1-pq/manifest.json) | leanSPHINCS | [Vectors](../../../types/erc-8499/lean-v1-pq/vectors.json) |
-| [`erc-8499/lean-v1-hybrid`](../../../types/erc-8499/lean-v1-hybrid/manifest.json) | secp256k1, then leanSPHINCS | [Vectors](../../../types/erc-8499/lean-v1-hybrid/vectors.json) |
+| [`erc-8499/lean-v1-pq`](../types/erc-8499/lean-v1-pq/manifest.json) | leanSPHINCS | [Vectors](../types/erc-8499/lean-v1-pq/vectors.json) |
+| [`erc-8499/lean-v1-hybrid`](../types/erc-8499/lean-v1-hybrid/manifest.json) | secp256k1, then leanSPHINCS | [Vectors](../types/erc-8499/lean-v1-hybrid/vectors.json) |
 
 ## Derive the public inputs
 
@@ -40,7 +40,7 @@ proxyHash = keccak256(ERC1967Proxy.creationCode || abi.encode(initialImplementat
 account   = last20(keccak256(0xff || factory || salt || proxyHash))
 ```
 
-The [independent check](../../../docs/reproduce.md#lean-account-bootloader) rebuilds the proxy hash and verifies both manifests against prefunded deployments. The older [address-only example](../../../examples/lean-account/README.md) uses a different local factory.
+The [independent check](reproduce.md#lean-account-bootloader) rebuilds the proxy hash and verifies both manifests against prefunded deployments. The older [address-only example](../examples/lean-account/README.md) uses a different local factory.
 
 ## Restore and authorize
 

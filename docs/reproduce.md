@@ -22,7 +22,7 @@ uv run --locked python tools/check_lean_keys.py "$LEAN"
 cd "$WORK"
 ```
 
-The [public key check](../tools/check_lean_keys.py) uses the pinned [leanSPHINCS generator](https://github.com/ethereum/lean-sphincs/blob/79f5ff35279a9925965e460dd00649b293465926/evm/sphincs.py) with native Keccak and SHAKE functions, plus Foundry’s `cast` for the BIP-32 address. The [entry](../entries/lean-account/v1/README.md) specifies the proposed derivations. The checks use public test words only.
+The [public key check](../tools/check_lean_keys.py) uses the pinned [leanSPHINCS generator](https://github.com/ethereum/lean-sphincs/blob/79f5ff35279a9925965e460dd00649b293465926/evm/sphincs.py) with native Keccak and SHAKE functions, plus Foundry’s `cast` for the BIP-32 address. The [shared specification](lean-account.md) specifies the proposed derivations. The checks use public test words only.
 
 ## Reference wallet
 

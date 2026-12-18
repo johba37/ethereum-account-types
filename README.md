@@ -1,17 +1,25 @@
 # Ethereum account types
 
-A restoring wallet can know the right keys and still miss an account that received ETH before deployment. This experimental registry records how to reconstruct the address from the original public inputs.
+A wallet can receive ETH before its smart account is deployed. To find the balance on restore, the wallet needs to calculate the address from the original keys and deployment inputs.
 
 ## Registry
 
-| Entry | Initial signers | Proposed ERC-8499 account type |
+Each row maps one [SLIP-0028 script type](https://github.com/satoshilabs/slips/blob/85f326aef00e06963f42fee38587fd14dbac2db5/slip-0028.md#path-structure) to an address calculation. The [ERC-8499 draft](https://github.com/johba37/ERCs/blob/a0c584f3bef68feefe71513e3ac041acd55dfca8/ERCS/erc-8499.md#account-types) calls this label the **account type**.
+
+| Script type label | Account at creation | Address calculation |
 | --- | --- | --- |
-| [Lean Account bootloader v1](entries/lean-account/v1/README.md) | leanSPHINCS only | [`erc-8499/lean-v1-pq`](types/erc-8499/lean-v1-pq/manifest.json) |
-| ↳ Same bootloader | ECDSA + leanSPHINCS, in that order | [`erc-8499/lean-v1-hybrid`](types/erc-8499/lean-v1-hybrid/manifest.json) |
+| [`erc-8499/lean-v1-pq`](types/erc-8499/lean-v1-pq/specification.md) | Lean Account v1 with one post-quantum signer | [CREATE2 from the leanSPHINCS public key and nonce](types/erc-8499/lean-v1-pq/manifest.json) |
+| [`erc-8499/lean-v1-hybrid`](types/erc-8499/lean-v1-hybrid/specification.md) | Lean Account v1 with ECDSA and post-quantum signers | [CREATE2 from the ECDSA owner address, leanSPHINCS public key and nonce](types/erc-8499/lean-v1-hybrid/manifest.json) |
 
-One factory and bootloader can serve many wallet implementations. The two initial signer sets have separate derivation labels under the [ERC-8499 draft](https://github.com/johba37/ERCs/blob/a0c584f3bef68feefe71513e3ac041acd55dfca8/ERCS/erc-8499.md#account-types). The signer uses the selected type label in the post-quantum path. The catalog ID `lean-account/v1` groups the two types.
+Put one complete label, including the slash, in the `<script type>` field. For example, the hybrid account's first post-quantum key uses this path.
 
-**Local experiment.** The version, paths and labels are proposals in this repository. Ethereum and the Lean Account project have not designated this deployment as canonical. The fixtures use public test keys.
+```text
+m / "SLIP-0028" / "60" / "0" / "erc-8499/lean-v1-hybrid" / "erc-8499/lean-sphincs-v1" / "0" / "seed"
+```
+
+Both scripts use the [same Lean Account factory](docs/lean-account.md#calculate-the-address). Each label derives a different post-quantum key from the same phrase. On restore, try each supported label. Keep the original label after a key rotation or wallet upgrade.
+
+**Local experiment.** These labels and paths are proposals. The fixtures use a local deployment and public test keys.
 
 [Registry index](registry.json) · [Manifest schema](schema.json) · [Design](docs/design.md) · [Independent checks](docs/reproduce.md)
 

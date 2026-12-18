@@ -6,20 +6,20 @@
 
 The [SLIP-0028 draft](https://github.com/satoshilabs/slips/blob/85f326aef00e06963f42fee38587fd14dbac2db5/slip-0028.md#path-structure) leaves each coin to specify its script types. The [ERC-8499 draft](https://github.com/johba37/ERCs/blob/a0c584f3bef68feefe71513e3ac041acd55dfca8/ERCS/erc-8499.md#account-types) calls these Ethereum account types.
 
-One entry in [registry.json](../registry.json) describes a shared deployment configuration. Each type under it has a fixed set of initial signing schemes and an exact derivation label. A wallet can support either or both [Lean Account types](../entries/lean-account/v1/README.md). It can predict the address before deployment. Later installations and key rotations keep the original label.
+Each label in [registry.json](../registry.json) selects the initial signing schemes, key paths and address calculation. The two [Lean Account scripts](lean-account.md) share a factory and use different initial signer lists. Later installations and key rotations keep the original label.
 
 ## Signer interface
 
-1. Read the supported type labels under each entry. Never derive from the grouping ID. Preserve an embedded slash as part of one label.
+1. Use the complete registry label in the SLIP-0028 script type field. Preserve the slash as part of the label.
 2. Give the signer the account number and each derived input’s path. The `path` command returns ordered ASCII labels for post-quantum keys. Numbers are decimal without leading zeroes. A classical input uses a BIP-32 path string.
-3. Use the BIP-39 seed as the SLIP-0021 master secret. The signer takes the 32-byte `Key(N)` at the post-quantum path and uses the specified key generator. Return only the required public inputs. The ML-DSA-65 examples use the FIPS 204 generator and 1,952 raw public bytes. Lean’s inputs are specified [here](../entries/lean-account/v1/README.md#derive-the-public-inputs).
+3. Use the BIP-39 seed as the SLIP-0021 master secret. The signer takes the 32-byte `Key(N)` at the post-quantum path and uses the specified key generator. Return only the required public inputs. The ML-DSA-65 examples use the FIPS 204 generator and 1,952 raw public bytes. Lean’s inputs are specified [here](lean-account.md#derive-the-public-inputs).
 4. Supply non-derived public inputs such as a deployment nonce separately. Missing data implies incomplete discovery. A device independently decides which paths and operations it permits.
 
-## Index v2 and manifest v1
+## Index v1 and manifest v1
 
 The [schema](../schema.json) defines the manifest shape. The [loader](../account_types/registry.py) and [calculator](../account_types/calculator.py) check the remaining invariants.
 
-- `entries[id].types[label]` maps each label to the lowercase SHA-256 digest of the exact UTF-8 bytes of `types/<label>/manifest.json`. Preserve LF line endings. Each label occurs once. IDs and labels use two lowercase path components. The loader returns groups indexed by ID, then label. The previous index used a flat map. Its ML-DSA-65 fixtures now live under `examples/erc-8499/` with their original labels and bytes.
+- `types[label]` maps each script type to the lowercase SHA-256 digest of the exact UTF-8 bytes of `types/<label>/manifest.json`. Preserve LF line endings. Each label occurs once and uses two lowercase path components on disk. The loader returns profiles keyed directly by label.
 - `kind: account` declares a key path for each derived input. `kind: address-only` has no assigned label. Only types included in the index are registry members. The only network setting is `local`.
 - Each input declares a byte length and whether all-zero bytes are prohibited. The caller supplies exactly those names. Values and constants are even-length, `0x`-prefixed hex. A byte-length check alone cannot establish that a public key or verifier works.
 - When `creationCodeKeccak256` is present, bind `creationCode` to the decoded bytes of the adjacent `creation.hex` after verifying their Ethereum Keccak-256 hash. These bytes are data for hashing. No EVM execution is involved.

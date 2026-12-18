@@ -31,7 +31,7 @@ def predict(profile, args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("list", help="show entries and their account type labels")
+    commands.add_parser("list", help="list SLIP-0028 script type labels")
     commands.add_parser("verify", help="verify all registered types and comparison fixtures")
     path = commands.add_parser("path", help="show the exact labels for the offline signer")
     path.add_argument("label")
@@ -55,13 +55,9 @@ def main():
             if args.name not in fixtures:
                 raise ValueError(f"expected one of: {', '.join(fixtures)}")
             return predict(fixtures[args.name], args)
-        entries = registry()
-        profiles = {label: p for group in entries.values() for label, p in group.items()}
+        profiles = registry()
         if args.command == "list":
-            for entry, group in entries.items():
-                print(entry)
-                for label in group:
-                    print("  " + label)
+            print(*profiles, sep="\n")
         elif args.command == "verify":
             for label, profile in profiles.items():
                 print(f"{label}: {len(profile.vectors())} vectors OK")

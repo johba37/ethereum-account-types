@@ -13,9 +13,6 @@ from account_types.registry import ROOT, Profile, read_json, registry, validate_
 
 DIRECT = "erc-8499/mldsa65-v1"
 PROXY = "erc-8499/pace-mldsa65-v1"
-
-
-ENTRY = "lean-account/v1"
 PQ = "erc-8499/lean-v1-pq"
 HYBRID = "erc-8499/lean-v1-hybrid"
 
@@ -28,9 +25,8 @@ def direct():
 def test_catalog_and_vectors():
     Draft202012Validator.check_schema(read_json(ROOT / "schema.json"))
     catalog = registry()
-    assert set(catalog) == {ENTRY}
-    assert set(catalog[ENTRY]) == {PQ, HYBRID}
-    pq, hybrid = catalog[ENTRY][PQ], catalog[ENTRY][HYBRID]
+    assert set(catalog) == {PQ, HYBRID}
+    pq, hybrid = catalog[PQ], catalog[HYBRID]
     for field in ("factory", "pqVerifier", "proxyHash"):
         assert pq.manifest["constants"][field] == hybrid.manifest["constants"][field]
     for profile in (pq, hybrid):
@@ -47,7 +43,7 @@ def test_catalog_and_vectors():
 
 
 def test_signer_paths():
-    pq, hybrid = registry()[ENTRY][PQ], registry()[ENTRY][HYBRID]
+    pq, hybrid = registry()[PQ], registry()[HYBRID]
     for label, profile in [(PQ, pq), (HYBRID, hybrid)]:
         assert profile.paths(2)["key"] == [
             "SLIP-0028",
@@ -65,7 +61,7 @@ def test_signer_paths():
 
 
 def test_reject_invalid_lean_inputs():
-    profile = registry()[ENTRY][HYBRID]
+    profile = registry()[HYBRID]
     inputs = profile.vectors()[0]["inputs"]
     for field, value in (
         ("owner", "0x" + "00" * 20),
@@ -82,14 +78,27 @@ def test_reject_invalid_lean_inputs():
         validate_manifest(profile.manifest)
 
 
-def test_reject_cross_listing(tmp_path):
+def test_cli_lists_script_labels(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["account_types", "list"])
+    main()
+    assert capsys.readouterr().out.splitlines() == [PQ, HYBRID]
+
+
+def test_reject_duplicate_script_label(tmp_path):
+    pair = f'"{PQ}": "{read_json(ROOT / "registry.json")["types"][PQ]}"'
+    (tmp_path / "registry.json").write_text('{"version": 1, "types": {' + pair + ", " + pair + "}}")
+    with pytest.raises(ValueError, match="duplicate JSON key"):
+        registry(tmp_path)
+
+
+def test_reject_mismatched_label(tmp_path):
     shutil.copytree(ROOT / "types", tmp_path / "types")
-    shutil.copytree(ROOT / "entries", tmp_path / "entries")
     data = read_json(ROOT / "registry.json")
-    data["entries"]["lean-account/v2"] = data["entries"][ENTRY]
-    shutil.copytree(tmp_path / "entries" / ENTRY, tmp_path / "entries/lean-account/v2")
+    alias = "erc-8499/other"
+    data["types"][alias] = data["types"].pop(PQ)
+    (tmp_path / "types" / PQ).rename(tmp_path / "types" / alias)
     (tmp_path / "registry.json").write_text(json.dumps(data))
-    with pytest.raises(ValueError, match="duplicate"):
+    with pytest.raises(ValueError, match="label mismatch"):
         registry(tmp_path)
 
 
@@ -142,7 +151,6 @@ def test_code_and_manifest_pins(direct, tmp_path):
     with pytest.raises(ValueError, match="code hash"):
         replace(direct, code=direct.code + b"\x00").predict(inputs)
     shutil.copytree(ROOT / "types", tmp_path / "types")
-    shutil.copytree(ROOT / "entries", tmp_path / "entries")
     shutil.copy(ROOT / "registry.json", tmp_path)
     file = tmp_path / "types" / PQ / "manifest.json"
     file.write_bytes(file.read_bytes() + b" ")
@@ -227,7 +235,7 @@ def test_winterlock_has_two_distinct_addresses():
 
 
 def test_cli_public_file(tmp_path, monkeypatch, capsys):
-    v = registry()[ENTRY][HYBRID].vectors()[1]
+    v = registry()[HYBRID].vectors()[1]
     file = tmp_path / "public.json"
     file.write_text(json.dumps(v["inputs"]))
     monkeypatch.setattr(
@@ -237,7 +245,7 @@ def test_cli_public_file(tmp_path, monkeypatch, capsys):
     assert json.loads(capsys.readouterr().out) == v["expected"]
 
 
-@pytest.mark.parametrize("name", ["winterlock", ENTRY, DIRECT, PROXY])
+@pytest.mark.parametrize("name", ["winterlock", "lean-account/v1", DIRECT, PROXY])
 def test_cli_rejects_unknown_labels(name, monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["account_types", "path", name, "0"])
     with pytest.raises(SystemExit) as exc:
