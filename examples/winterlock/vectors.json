@@ -1,0 +1,14 @@
+[
+  {
+    "inputs": {
+      "material": "0x9c2800e7a865db33e356df53961c0ec0f66a064f6449de048ca8e1eb1aad3ff7"
+    },
+    "expected": {
+      "memberHash": "0x762b4225b938da13fc15a049136173c5dd980a0d16f184de0df9d66578bd53b8",
+      "owner": "0xd2479c9aC75d9757FCec547486CB5328a74e17fd",
+      "setupHash": "0x1dbd2a36a15b88ac317e7eff175e7ce216aabe16d849002956d6c1597607da5f",
+      "safeSalt": "0xede383de1eb2e99d567ffe2658559be5a0172921ef44632fba0edd3cfc2dc57d",
+      "safe": "0x34e8338b540E8F6C296B218D8C2d4bfAB2e514EB"
+    }
+  }
+]

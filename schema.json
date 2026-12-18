@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ethereum account address manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "kind", "network", "inputs", "constants", "steps"],
+  "properties": {
+    "version": {"const": 1},
+    "kind": {"enum": ["account", "address-only"]},
+    "network": {"const": "local"},
+    "label": {"type": "string", "maxLength": 255, "pattern": "^[a-z0-9][a-z0-9.-]*/[a-z0-9][a-z0-9._-]*$"},
+    "inputs": {
+      "type": "object", "minProperties": 1, "maxProperties": 16,
+      "propertyNames": {"$ref": "#/$defs/name"},
+      "additionalProperties": {"$ref": "#/$defs/input"}
+    },
+    "constants": {
+      "type": "object", "maxProperties": 32,
+      "propertyNames": {"$ref": "#/$defs/name"},
+      "additionalProperties": {"type": "string", "pattern": "^0x([0-9a-fA-F]{2})*$", "maxLength": 514}
+    },
+    "creationCodeKeccak256": {"type": "string", "pattern": "^0x[0-9a-f]{64}$"},
+    "steps": {
+      "type": "array", "minItems": 1, "maxItems": 32,
+      "items": {"$ref": "#/$defs/step"}
+    }
+  },
+  "if": {"properties": {"kind": {"const": "account"}}},
+  "then": {"required": ["label"]},
+  "else": {"not": {"required": ["label"]}},
+  "$defs": {
+    "name": {"type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_]{0,47}$"},
+    "input": {
+      "type": "object", "additionalProperties": false,
+      "required": ["bytes", "description", "nonzero"],
+      "properties": {
+        "bytes": {"type": "integer", "minimum": 1, "maximum": 8192},
+        "description": {"type": "string", "minLength": 1, "maxLength": 400},
+        "nonzero": {"type": "boolean"},
+        "derivation": {
+          "type": "object", "additionalProperties": false,
+          "required": ["scheme", "keyIndex", "inputLabels"],
+          "properties": {
+            "scheme": {"const": "ML-DSA-65"},
+            "keyIndex": {"const": 0},
+            "inputLabels": {"const": ["seed"]}
+          }
+        }
+      },
+      "if": {"required": ["derivation"]},
+      "then": {"properties": {"bytes": {"const": 1952}}}
+    },
+    "argument": {
+      "oneOf": [
+        {"$ref": "#/$defs/name"},
+        {"type": "array", "maxItems": 16, "items": {"$ref": "#/$defs/argument"}}
+      ]
+    },
+    "step": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "op", "args"],
+      "properties": {
+        "id": {"$ref": "#/$defs/name"},
+        "op": {"enum": ["concat", "keccak256", "abi", "create2"]},
+        "args": {"type": "array", "minItems": 1, "maxItems": 16, "items": {"$ref": "#/$defs/argument"}},
+        "types": {
+          "type": "array", "minItems": 1, "maxItems": 16,
+          "items": {"type": "string", "minLength": 1, "maxLength": 96, "pattern": "^[a-z0-9(),\\[\\]]+$"}
+        },
+        "function": {"$ref": "#/$defs/name"}
+      },
+      "if": {"properties": {"op": {"const": "abi"}}},
+      "then": {"required": ["types"]},
+      "else": {
+        "properties": {"types": false, "function": false, "args": {"items": {"$ref": "#/$defs/name"}}}
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+[
+  {
+    "inputs": {
+      "owner": "0x2B5AD5c4795c026514f8317c7a215E218DcCD6cF",
+      "key": "0xff20f90e22848c9e1d9bb518888c23d9538bdc45b309361dad900a5ae27077ca3f1da0a0",
+      "nonce": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "expected": {
+      "salt": "0xe208424ccde9629a51214296a8308f6da9e63247539dcc9c8a3f1fbf0b4e8b3c",
+      "account": "0x8b8ac1A53Dd9818E727D928e08231a3D692c6ad3"
+    }
+  },
+  {
+    "inputs": {
+      "owner": "0x2B5AD5c4795c026514f8317c7a215E218DcCD6cF",
+      "key": "0xff20f90e22848c9e1d9bb518888c23d9538bdc45b309361dad900a5ae27077ca3f1da0a0",
+      "nonce": "0x0000000000000000000000000000000000000000000000000000000000000007"
+    },
+    "expected": {
+      "salt": "0x8f8a93dd74ccd9ae3a88a711849efee22961e0ffba453ecf0f3f66e5fc2a091a",
+      "account": "0x06B36a181d97Fe88dcD92cB5614aBdbE402cd2C7"
+    }
+  }
+]

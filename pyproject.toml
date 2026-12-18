@@ -1,0 +1,21 @@
+[project]
+name = "ethereum-account-types"
+version = "0.1.0"
+description = "Experimental Ethereum account type registry and offline CREATE2 calculator"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "eth-abi>=6,<7",
+  "eth-utils>=5,<7",
+  "jsonschema>=4.23,<5",
+  "pycryptodome>=3.21,<4",
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.12,<1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100

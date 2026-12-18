@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "kind": "address-only",
+  "network": "local",
+  "inputs": {
+    "owner": {
+      "bytes": 20,
+      "description": "Initial Ethereum owner address",
+      "nonzero": true
+    },
+    "key": {
+      "bytes": 36,
+      "description": "Initial leanSPHINCS public seed and root in that order",
+      "nonzero": true
+    },
+    "nonce": {
+      "bytes": 32,
+      "description": "Deployment nonce, unsigned big-endian",
+      "nonzero": false
+    }
+  },
+  "constants": {
+    "factory": "0x2946259E0334f33A064106302415aD3391BeD384",
+    "ecVerifier": "0x0DdB9b0137405910e5f69682EC0b275e73acbafc",
+    "pqVerifier": "0x7866f1D939bCb0FD32e61762aE7f99090E32B5E0",
+    "proxyHash": "0x3bce18677555c4c072d0e93a0d3269dbb6ee51038cbe1174f9be30798c57c817"
+  },
+  "steps": [
+    {"id": "encoded", "op": "abi", "args": [[["ecVerifier", "owner"], ["pqVerifier", "key"]], "nonce"], "types": ["(address,bytes)[]", "uint256"]},
+    {"id": "salt", "op": "keccak256", "args": ["encoded"]},
+    {"id": "account", "op": "create2", "args": ["factory", "salt", "proxyHash"]}
+  ]
+}
