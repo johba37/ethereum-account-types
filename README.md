@@ -6,6 +6,8 @@ This experimental registry pairs each [ERC-8499 account type](https://github.com
 
 **Local fixtures only.** The entries use test deployments and public test keys. Do not send funds to these addresses. This repository has no official registry status.
 
+[Restore experiment](experiments/README.md) · Compare separate and shared keys across 10, 100 and 1,000 account types.
+
 ## Try it
 
 With [uv](https://docs.astral.sh/uv/) and Python 3.12 or 3.13, run these commands from the repository root. The first run installs the locked dependencies.

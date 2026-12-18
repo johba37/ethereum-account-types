@@ -1,0 +1,549 @@
+{
+  "python": "3.12.3",
+  "arch": "x86_64",
+  "cryptography": "51.0.1",
+  "used_accounts": 10,
+  "chains": 5,
+  "rows": [
+    {
+      "workload": "fixed",
+      "size": 10,
+      "policy": "A",
+      "hits": 10,
+      "conflicts": 0,
+      "stop": 10,
+      "keys": 110,
+      "response_bytes": 214720,
+      "addresses": 110,
+      "probes": 550,
+      "median_ns": {
+        "signer_ns": 19891875,
+        "calculator_ns": 28094636
+      },
+      "samples_ns": [
+        {
+          "signer_ns": 19772064,
+          "calculator_ns": 29175341
+        },
+        {
+          "signer_ns": 19891875,
+          "calculator_ns": 27356107
+        },
+        {
+          "signer_ns": 20460746,
+          "calculator_ns": 28094636
+        }
+      ]
+    },
+    {
+      "workload": "fixed",
+      "size": 10,
+      "policy": "B",
+      "hits": 10,
+      "conflicts": 0,
+      "stop": 10,
+      "keys": 11,
+      "response_bytes": 21472,
+      "addresses": 110,
+      "probes": 550,
+      "median_ns": {
+        "signer_ns": 2343204,
+        "calculator_ns": 28804259
+      },
+      "samples_ns": [
+        {
+          "signer_ns": 2343204,
+          "calculator_ns": 28580479
+        },
+        {
+          "signer_ns": 2271806,
+          "calculator_ns": 29954717
+        },
+        {
+          "signer_ns": 2695696,
+          "calculator_ns": 28804259
+        }
+      ]
+    },
+    {
+      "workload": "fixed",
+      "size": 10,
+      "policy": "C",
+      "hits": 10,
+      "conflicts": 0,
+      "stop": 10,
+      "keys": 11,
+      "response_bytes": 21472,
+      "addresses": 110,
+      "probes": 550,
+      "median_ns": {
+        "signer_ns": 2245812,
+        "calculator_ns": 28717301
+      },
+      "samples_ns": [
+        {
+          "signer_ns": 2245812,
+          "calculator_ns": 27696949
+        },
+        {
+          "signer_ns": 2345436,
+          "calculator_ns": 28917488
+        },
+        {
+          "signer_ns": 2233712,
+          "calculator_ns": 28717301
+        }
+      ]
+    },
+    {
+      "workload": "allocated",
+      "size": 10,
+      "policy": "A",
+      "hits": 10,
+      "conflicts": 0,
+      "stop": 1,
+      "keys": 20,
+      "response_bytes": 39040,
+      "addresses": 20,
+      "probes": 100,
+      "median_ns": {
+        "signer_ns": 3575557,
+        "calculator_ns": 4820388
+      },
+      "samples_ns": [
+        {
+          "signer_ns": 3656146,
+          "calculator_ns": 5127179
+        },
+        {
+          "signer_ns": 3563766,
+          "calculator_ns": 4820388
+        },
+        {
+          "signer_ns": 3575557,
+          "calculator_ns": 4811718
+        }
+      ]
+    },
+    {
+      "workload": "allocated",
+      "size": 10,
+      "policy": "B",
+      "hits": 10,
+      "conflicts": 0,
+      "stop": 1,
+      "keys": 2,
+      "response_bytes": 3904,
+      "addresses": 20,
+      "probes": 100,
+      "median_ns": {
+        "signer_ns": 384941,
+        "calculator_ns": 4795488
+      },
+      "samples_ns": [
+        {
+          "signer_ns": 384941,
+          "calculator_ns": 4795488
+        },
+        {
+          "signer_ns": 377850,
+          "calculator_ns": 4841869
+        },
+        {
+          "signer_ns": 388701,
+          "calculator_ns": 4779048
+        }
+      ]
+    },
+    {
+      "workload": "allocated",
+      "size": 10,
+      "policy": "C",
+      "hits": 10,
+      "conflicts": 0,
+      "stop": 10,
+      "keys": 11,
+      "response_bytes": 21472,
+      "addresses": 110,
+      "probes": 550,
+      "median_ns": {
+        "signer_ns": 2131695,
+        "calculator_ns": 26559574
+      },
+      "samples_ns": [
+        {
+          "signer_ns": 2125985,
+          "calculator_ns": 26559574
+        },
+        {
+          "signer_ns": 2140481,
+          "calculator_ns": 26723557
+        },
+        {
+          "signer_ns": 2131695,
+          "calculator_ns": 26392674
+        }
+      ]
+    },
+    {
+      "workload": "fixed",
+      "size": 100,
+      "policy": "A",
+      "hits": 10,
+      "conflicts": 0,
+      "stop": 10,
+      "keys": 1100,
+      "response_bytes": 2147200,
+      "addresses": 1100,
+      "probes": 5500,
+      "median_ns": {
+        "signer_ns": 200507355,
+        "calculator_ns": 286176117
+      },
+      "samples_ns": [
+        {
+          "signer_ns": 203174797,
+          "calculator_ns": 286176117
+        },
+        {
+          "signer_ns": 200507355,
+          "calculator_ns": 286208536
+        },
+        {
+          "signer_ns": 199087534,
+          "calculator_ns": 284820991
+        }
+      ]
+    },
+    {
+      "workload": "fixed",
+      "size": 100,
+      "policy": "B",
+      "hits": 10,
+      "conflicts": 0,
+      "stop": 10,
+      "keys": 11,
+      "response_bytes": 21472,
+      "addresses": 1100,
+      "probes": 5500,
+      "median_ns": {
+        "signer_ns": 2607026,
+        "calculator_ns": 290036989
+      },
+      "samples_ns": [
+        {
+          "signer_ns": 2607026,
+          "calculator_ns": 290478709
+        },
+        {
+          "signer_ns": 2633996,
+          "calculator_ns": 290036989
+        },
+        {
+          "signer_ns": 2526912,
+          "calculator_ns": 288733191
+        }
+      ]
+    },
+    {
+      "workload": "fixed",
+      "size": 100,
+      "policy": "C",
+      "hits": 10,
+      "conflicts": 0,
+      "stop": 10,
+      "keys": 11,
+      "response_bytes": 21472,
+      "addresses": 1100,
+      "probes": 5500,
+      "median_ns": {
+        "signer_ns": 2566114,
+        "calculator_ns": 290595370
+      },
+      "samples_ns": [
+        {
+          "signer_ns": 2566114,
+          "calculator_ns": 290595370
+        },
+        {
+          "signer_ns": 2632505,
+          "calculator_ns": 281431845
+        },
+        {
+          "signer_ns": 2512445,
+          "calculator_ns": 291039262
+        }
+      ]
+    },
+    {
+      "workload": "allocated",
+      "size": 100,
+      "policy": "A",
+      "hits": 10,
+      "conflicts": 0,
+      "stop": 1,
+      "keys": 200,
+      "response_bytes": 390400,
+      "addresses": 200,
+      "probes": 1000,
+      "median_ns": {
+        "signer_ns": 36111712,
+        "calculator_ns": 51995190
+      },
+      "samples_ns": [
+        {
+          "signer_ns": 35829311,
+          "calculator_ns": 53257162
+        },
+        {
+          "signer_ns": 36274692,
+          "calculator_ns": 51995190
+        },
+        {
+          "signer_ns": 36111712,
+          "calculator_ns": 49201744
+        }
+      ]
+    },
+    {
+      "workload": "allocated",
+      "size": 100,
+      "policy": "B",
+      "hits": 10,
+      "conflicts": 0,
+      "stop": 1,
+      "keys": 2,
+      "response_bytes": 3904,
+      "addresses": 200,
+      "probes": 1000,
+      "median_ns": {
+        "signer_ns": 426942,
+        "calculator_ns": 53034352
+      },
+      "samples_ns": [
+        {
+          "signer_ns": 426942,
+          "calculator_ns": 54346063
+        },
+        {
+          "signer_ns": 430131,
+          "calculator_ns": 53034352
+        },
+        {
+          "signer_ns": 401861,
+          "calculator_ns": 52189390
+        }
+      ]
+    },
+    {
+      "workload": "allocated",
+      "size": 100,
+      "policy": "C",
+      "hits": 10,
+      "conflicts": 0,
+      "stop": 10,
+      "keys": 11,
+      "response_bytes": 21472,
+      "addresses": 1100,
+      "probes": 5500,
+      "median_ns": {
+        "signer_ns": 2511240,
+        "calculator_ns": 287945667
+      },
+      "samples_ns": [
+        {
+          "signer_ns": 2564433,
+          "calculator_ns": 286835826
+        },
+        {
+          "signer_ns": 2452716,
+          "calculator_ns": 292462793
+        },
+        {
+          "signer_ns": 2511240,
+          "calculator_ns": 287945667
+        }
+      ]
+    },
+    {
+      "workload": "fixed",
+      "size": 1000,
+      "policy": "A",
+      "hits": 10,
+      "conflicts": 0,
+      "stop": 10,
+      "keys": 11000,
+      "response_bytes": 21472000,
+      "addresses": 11000,
+      "probes": 55000,
+      "median_ns": {
+        "signer_ns": 2005543509,
+        "calculator_ns": 2853691169
+      },
+      "samples_ns": [
+        {
+          "signer_ns": 2005543509,
+          "calculator_ns": 2846507197
+        },
+        {
+          "signer_ns": 2009953282,
+          "calculator_ns": 2902865616
+        },
+        {
+          "signer_ns": 1988582262,
+          "calculator_ns": 2853691169
+        }
+      ]
+    },
+    {
+      "workload": "fixed",
+      "size": 1000,
+      "policy": "B",
+      "hits": 10,
+      "conflicts": 0,
+      "stop": 10,
+      "keys": 11,
+      "response_bytes": 21472,
+      "addresses": 11000,
+      "probes": 55000,
+      "median_ns": {
+        "signer_ns": 2842797,
+        "calculator_ns": 2845783512
+      },
+      "samples_ns": [
+        {
+          "signer_ns": 2785166,
+          "calculator_ns": 2829755395
+        },
+        {
+          "signer_ns": 3012024,
+          "calculator_ns": 2845783512
+        },
+        {
+          "signer_ns": 2842797,
+          "calculator_ns": 3079140805
+        }
+      ]
+    },
+    {
+      "workload": "fixed",
+      "size": 1000,
+      "policy": "C",
+      "hits": 10,
+      "conflicts": 0,
+      "stop": 10,
+      "keys": 11,
+      "response_bytes": 21472,
+      "addresses": 11000,
+      "probes": 55000,
+      "median_ns": {
+        "signer_ns": 2800594,
+        "calculator_ns": 2924153367
+      },
+      "samples_ns": [
+        {
+          "signer_ns": 2779485,
+          "calculator_ns": 2924153367
+        },
+        {
+          "signer_ns": 2800594,
+          "calculator_ns": 2809306437
+        },
+        {
+          "signer_ns": 2819627,
+          "calculator_ns": 2948611483
+        }
+      ]
+    },
+    {
+      "workload": "allocated",
+      "size": 1000,
+      "policy": "A",
+      "hits": 10,
+      "conflicts": 0,
+      "stop": 1,
+      "keys": 2000,
+      "response_bytes": 3904000,
+      "addresses": 2000,
+      "probes": 10000,
+      "median_ns": {
+        "signer_ns": 362642234,
+        "calculator_ns": 549724433
+      },
+      "samples_ns": [
+        {
+          "signer_ns": 366511080,
+          "calculator_ns": 552388690
+        },
+        {
+          "signer_ns": 362642234,
+          "calculator_ns": 549419674
+        },
+        {
+          "signer_ns": 360084079,
+          "calculator_ns": 549724433
+        }
+      ]
+    },
+    {
+      "workload": "allocated",
+      "size": 1000,
+      "policy": "B",
+      "hits": 10,
+      "conflicts": 0,
+      "stop": 1,
+      "keys": 2,
+      "response_bytes": 3904,
+      "addresses": 2000,
+      "probes": 10000,
+      "median_ns": {
+        "signer_ns": 467320,
+        "calculator_ns": 560296253
+      },
+      "samples_ns": [
+        {
+          "signer_ns": 470191,
+          "calculator_ns": 566667794
+        },
+        {
+          "signer_ns": 453291,
+          "calculator_ns": 545659068
+        },
+        {
+          "signer_ns": 467320,
+          "calculator_ns": 560296253
+        }
+      ]
+    },
+    {
+      "workload": "allocated",
+      "size": 1000,
+      "policy": "C",
+      "hits": 10,
+      "conflicts": 0,
+      "stop": 10,
+      "keys": 11,
+      "response_bytes": 21472,
+      "addresses": 11000,
+      "probes": 55000,
+      "median_ns": {
+        "signer_ns": 2886916,
+        "calculator_ns": 3056268133
+      },
+      "samples_ns": [
+        {
+          "signer_ns": 2813365,
+          "calculator_ns": 3076164498
+        },
+        {
+          "signer_ns": 2886916,
+          "calculator_ns": 3056268133
+        },
+        {
+          "signer_ns": 3926197,
+          "calculator_ns": 3042640808
+        }
+      ]
+    }
+  ]
+}

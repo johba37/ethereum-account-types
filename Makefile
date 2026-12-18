@@ -11,3 +11,7 @@ check:
 	$(RUN) ruff format --check .
 	$(RUN) python -m account_types verify
 	$(RUN) pytest -q
+
+.PHONY: benchmark
+benchmark:
+	@$(RUN) python -m experiments.benchmark
