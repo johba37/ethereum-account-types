@@ -1,3 +1,4 @@
+import Authorization.KeyInput
 import Authorization
 
 def parseHex (str : String) : Except String ByteArray := do
@@ -13,16 +14,6 @@ def parseHex (str : String) : Except String ByteArray := do
   return code
 
 open Auth
-
-def parsePolicy (s : String) : Except String (List Key) := do
-  let fields := s.splitOn ","
-  if fields.length > 64 then throw "policy exceeds demo limit"
-  fields.mapM fun field => do
-    let [v,k] := field.splitOn ":" | throw "use verifier:commitment pairs"
-    let some verifier := v.toNat? | throw "invalid verifier"
-    let some key := k.toNat? | throw "invalid commitment"
-    if verifier >= 2^160 || key >= 2^256 then throw "field out of range"
-    return ⟨verifier,key⟩
 
 def directHex := include_str "fixtures/direct.hex"
 def bootHex := include_str "fixtures/lean.hex"

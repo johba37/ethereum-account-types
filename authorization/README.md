@@ -4,6 +4,8 @@
 
 The question for a wallet is whether a protected operation can succeed while bypassing even one required signer. A registration or a successful test payment only demonstrates one path. For example, a two-signer account whose normal path checks both signatures would fail our theorem if a second path let an administrator move funds alone.
 
+See the [recovery policy classifier](Recovery.md) for single keys, hybrid signatures, threshold rules and independent administrators.
+
 ## Try it
 
 Run from this directory with Elan and Lean 4.36.0. No external Lean packages, RPC or secrets are needed.

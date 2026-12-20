@@ -1,5 +1,5 @@
 name = "authorization"
-defaultTargets = ["wallet"]
+defaultTargets = ["wallet", "recovery"]
 
 [[lean_lib]]
 name = "Authorization"
@@ -7,3 +7,7 @@ name = "Authorization"
 [[lean_exe]]
 name = "wallet"
 root = "Main"
+
+[[lean_exe]]
+name = "recovery"
+root = "RecoveryCli"
