@@ -1,0 +1,9 @@
+name = "authorization"
+defaultTargets = ["wallet"]
+
+[[lean_lib]]
+name = "Authorization"
+
+[[lean_exe]]
+name = "wallet"
+root = "Main"

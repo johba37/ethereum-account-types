@@ -25,6 +25,8 @@ On restore, try each supported label. Each derives a different post-quantum key 
 
 [Registry index](registry.json) · [Manifest schema](schema.json) · [Design](docs/design.md) · [Independent checks](docs/reproduce.md)
 
+[Authorization proofs](authorization/README.md) · Can a wallet verify that every spending path requires the expected signatures?
+
 ## Try it
 
 With [uv](https://docs.astral.sh/uv/) and Python 3.12 or 3.13, run these from the repository root.
