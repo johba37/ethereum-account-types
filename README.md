@@ -4,7 +4,7 @@ A wallet can receive ETH before its smart account is deployed. To find the balan
 
 ## Registry
 
-Each row maps one [SLIP-0028 script type](https://github.com/satoshilabs/slips/blob/85f326aef00e06963f42fee38587fd14dbac2db5/slip-0028.md#path-structure) to an address calculation. The [ERC-8499 draft](https://github.com/johba37/ERCs/blob/f8b01aec25aa9ede2f0f1e8554e553e3babc64d8/ERCS/erc-8499.md#account-types) calls this label the **account type**.
+Each row maps one [SLIP-0028 script type](https://github.com/satoshilabs/slips/blob/f38cd4d893c04c65acfaf30e2f60819d73005ff3/slip-0028.md#path-structure) to an address calculation. The [ERC-8499 draft](https://github.com/johba37/ERCs/blob/f8b01aec25aa9ede2f0f1e8554e553e3babc64d8/ERCS/erc-8499.md#account-types) calls this label the **account type**.
 
 | Script type label | Account at creation | Address calculation |
 | --- | --- | --- |
@@ -12,6 +12,8 @@ Each row maps one [SLIP-0028 script type](https://github.com/satoshilabs/slips/b
 | [`lean-v1-hybrid`](types/lean-v1-hybrid/specification.md) | Lean Account v1 with ECDSA and post-quantum signers | [CREATE2 from the ECDSA owner address, leanSPHINCS public key and nonce](types/lean-v1-hybrid/manifest.json) |
 | [`mldsa65-v1`](types/mldsa65-v1/specification.md) | Direct account with one ML-DSA-65 signer | [CREATE2 from the initial public key commitment](types/mldsa65-v1/manifest.json) |
 | [`pace-mldsa65-v1`](types/pace-mldsa65-v1/specification.md) | PACE proxy with one ML-DSA-65 admin | [CREATE2 from the initial commitment and proxy initializer](types/pace-mldsa65-v1/manifest.json) |
+| [`eoa-index`](types/eoa-index/specification.md) | Existing EOA at `m/44'/60'/0'/0/account` that adopts a post-quantum key | [The EOA address itself](types/eoa-index/manifest.json) |
+| [`eoa-account`](types/eoa-account/specification.md) | Existing EOA at `m/44'/60'/account'/0/0` that adopts a post-quantum key | [The EOA address itself](types/eoa-account/manifest.json) |
 
 Use the exact label in the `<script type>` field. For example, the [reference account](https://github.com/johba37/erc-8499-reference-account/tree/3ba0da59bad6e7682f44b315242df3cbea0e3ce4) derives its first signing key at this path.
 
